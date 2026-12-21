@@ -1,0 +1,44 @@
+{
+  "id": "kk-math-market",
+  "license": {
+    "code": "MIT"
+  },
+  "title": "Math Market (ตลาดคณิตหรรษา)",
+  "tagline": "Run a Thai supermarket for a day: ring up baskets, give change, pack stock, write price tags, weigh produce, bank big numbers, box cake fractions, time jobs, set sign angles, build stalls by area and perimeter, and chart sales.",
+  "knowledgeGoal": "Prathom 4 mathematics (Thai core curriculum 2560, IPST Books 1-2): whole numbers over 100,000 (read, add, subtract, round), multiplication and division, time, fractions and mixed numbers, decimals to 3 places, angles, rectangles (area and perimeter), and bar charts and tables.",
+  "genre": "shop simulation (station jobs)",
+  "playerModes": [
+    "single"
+  ],
+  "minutes": 10,
+  "entry": "index.html",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "i18n": {
+    "locales": [
+      "th",
+      "en"
+    ],
+    "default": "th",
+    "dir": "../../i18n"
+  },
+  "contract": "window.__GA__ = { reset({seed, branch, topic}), state, status, legalActions, step, progress, snapshot, restore, phase }",
+  "difficulties": [
+    1,
+    2,
+    3
+  ],
+  "topics": [
+    "mixed",
+    "numbers",
+    "muldiv",
+    "time",
+    "fractions",
+    "decimals",
+    "angles",
+    "rectangles",
+    "data"
+  ]
+}

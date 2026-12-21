@@ -1,0 +1,161 @@
+// Kingdom hub: player profile, zones (subjects), branch choice, missions, rewards, teacher panel.
+(() => {
+  const KK = window.KK;
+  const { t } = KK.i18n;
+  const store = KK.progress.store;
+  const C = KK.content.mathMarket;
+  const GAME = 'mathMarket';
+  const params = new URLSearchParams(location.search);
+  if (params.get('lang')) store.setSettings({ lang: params.get('lang') === 'en' ? 'en' : 'th' });
+  let settings = store.settings();
+  KK.i18n.set(settings.lang);
+  const root = document.getElementById('hub');
+  let branch = null;
+  let topic = 'mixed';
+  let resetArmed = false;
+
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'on') for (const [ev, f] of Object.entries(v)) el.addEventListener(ev, f);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    return el;
+  }
+  const en = () => KK.i18n.lang === 'en';
+
+  function render() {
+    settings = store.settings();
+    KK.i18n.set(settings.lang);
+    document.documentElement.lang = KK.i18n.lang;
+    document.title = t('app.title');
+    const P = store.game(GAME);
+    const player = store.player();
+    const lv = KK.progress.levelOf(P.xp, C.levels);
+    const unlocked = (b) => lv.level >= C.branches[b].unlockLevel;
+    if (branch === null || !unlocked(branch)) branch = [3, 2, 1].find(unlocked);
+    const run = store.run(GAME);
+    const pct = lv.next ? Math.round(100 * (P.xp - lv.base) / (lv.next - lv.base)) : 100;
+
+    root.replaceChildren(
+      h('section', { class: 'panel hero' },
+        h('div', { class: 'castle', 'aria-hidden': 'true' }, '🏰'),
+        h('div', { class: 'grow' }, h('h1', {}, t('app.title')), h('div', {}, t('app.tagline'))),
+        h('div', { class: 'row' },
+          h('button', { class: 'btn', type: 'button', on: { click: () => { store.setSettings({ lang: en() ? 'th' : 'en' }); render(); } } }, t('lang.switch')),
+          h('button', { class: 'btn', type: 'button', on: { click: () => { store.setSettings({ sound: !settings.sound }); render(); } } }, settings.sound ? t('sound.on') : t('sound.off')))),
+
+      h('section', { class: 'panel player' },
+        h('h2', { style: 'margin:0' }, t('hub.hello', { name: player.name || t('hub.guest') })),
+        h('div', { class: 'row' },
+          h('span', { class: 'chip' }, `🏅 ${t('hub.level', { level: lv.level })} · ${C.titles[KK.i18n.lang][lv.level - 1]}`),
+          h('span', { class: 'chip' }, t('hub.xp', { xp: P.xp }))),
+        h('div', { class: 'xpbar', role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: `width:${pct}%` })),
+        h('div', { class: 'muted small' }, lv.next ? t('hub.xpNext', { need: lv.next - P.xp }) : t('hub.xpMax')),
+        nameForm(player)),
+
+      h('section', {},
+        h('h2', {}, t('hub.zones')),
+        h('div', { class: 'zones' },
+          h('div', { class: 'panel zone open' }, h('div', { class: 'em' }, '🛒'), h('h3', {}, t('zone.math')), h('div', { class: 'small' }, t('zone.math.desc'))),
+          h('div', { class: 'panel zone locked' }, h('div', { class: 'em' }, '🔬'), h('h3', {}, t('zone.science')), h('div', { class: 'small' }, '🔒 ' + t('zone.soon'))),
+          h('div', { class: 'panel zone locked' }, h('div', { class: 'em' }, '🗣️'), h('h3', {}, t('zone.english')), h('div', { class: 'small' }, '🔒 ' + t('zone.soon'))))),
+
+      h('section', { class: 'panel' },
+        h('h2', { style: 'margin-top:0' }, '🛒 ' + t('zone.math') + ' · ' + t('hub.branches')),
+        h('div', { class: 'branches' }, [1, 2, 3].map((b) => h('button', {
+          class: 'branch' + (b === branch ? ' sel' : ''), type: 'button', disabled: !unlocked(b), 'aria-pressed': String(b === branch),
+          on: { click: () => { branch = b; render(); } },
+        }, h('span', { class: 'em' }, C.branches[b].emoji), h('b', {}, t('branch.' + b)), h('span', { class: 'small' }, t('branch.' + b + '.desc')),
+          h('span', { class: 'small muted' }, unlocked(b) ? (P.best[b] ? t('branch.best', { stars: P.best[b] }) : '') : t('branch.locked', { level: C.branches[b].unlockLevel }))))),
+        h('h3', {}, '📚 ' + t('hub.topics')),
+        h('div', { class: 'small muted' }, t('hub.topicsHint')),
+        h('div', { class: 'topics' }, C.topics.map((x) => h('button', {
+          class: 'topic' + (x.id === topic ? ' sel' : ''), type: 'button', 'aria-pressed': String(x.id === topic), 'data-topic': x.id,
+          on: { click: () => { topic = x.id; render(); } },
+        }, t('topic.' + x.id)))),
+        h('div', { class: 'row', style: 'margin-top:12px' },
+          h('a', { class: 'btn go', style: 'text-decoration:none;font-size:22px', href: gameUrl({ branch, topic }), 'data-action': 'play' }, '▶ ' + t('hub.play')),
+          run && run.phase !== 'done' ? h('a', { class: 'btn primary', style: 'text-decoration:none', href: gameUrl({ continue: 1 }) }, '⏯ ' + t('hub.continue')) : null)),
+
+      h('div', { class: 'grid2' },
+        h('section', { class: 'panel' }, h('h2', { style: 'margin-top:0' }, '🎯 ' + t('hub.missions')), missions(P)),
+        h('section', { class: 'panel' },
+          h('h2', { style: 'margin-top:0' }, '🎁 ' + t('hub.rewards')),
+          h('div', { class: 'shelf' }, P.rewards.length ? P.rewards.map((id) => h('span', { title: en() ? C.rewards[id].en : C.rewards[id].th }, C.rewards[id].emoji)) : h('span', { class: 'small muted' }, t('hub.noRewards'))),
+          h('h2', {}, '📈 ' + t('hub.skills')), skills(P))),
+
+      teacher(P));
+  }
+
+  function gameUrl(q) {
+    const p = new URLSearchParams(q);
+    if (en()) p.set('lang', 'en');
+    return 'games/math-market/index.html?' + p.toString();
+  }
+
+  function nameForm(player) {
+    const input = h('input', { type: 'text', maxlength: '20', value: player.name || '', 'aria-label': t('hub.name'), placeholder: t('hub.name'), autocomplete: 'off' });
+    return h('form', { on: { submit: (e) => { e.preventDefault(); store.setPlayer({ name: input.value.trim().slice(0, 20) }); render(); } } },
+      input, h('button', { class: 'btn primary', type: 'submit' }, t('hub.nameSave')));
+  }
+
+  function missions(P) {
+    return h('ul', { class: 'missions' }, C.missions.map((m) => {
+      const n = Math.min(P.missions[m.id] || 0, m.goal);
+      const done = !!P.done[m.id];
+      return h('li', { class: done ? 'done' : '' },
+        h('span', { style: 'font-size:26px' }, C.rewards[m.reward].emoji),
+        h('div', {}, h('div', {}, en() ? m.en : m.th), h('div', { class: 'minibar' }, h('i', { style: `width:${100 * n / m.goal}%` }))),
+        h('b', { class: 'small' }, done ? '✓ ' + t('mission.done') : `${n}/${m.goal} · +${m.xp}`));
+    }));
+  }
+
+  function skills(P) {
+    return h('ul', { class: 'missions' }, Object.keys(C.stations).map((k) => {
+      const s = P.skills[k] || { tasks: 0, firstTry: 0 };
+      const pct = s.tasks ? Math.round(100 * s.firstTry / s.tasks) : 0;
+      return h('li', {}, h('span', { style: 'font-size:24px' }, C.stations[k].emoji),
+        h('div', {}, h('div', {}, t('skill.' + k)), h('div', { class: 'minibar' }, h('i', { style: `width:${pct}%` }))),
+        h('span', { class: 'small' }, t('skill.line', { tasks: s.tasks, pct })));
+    }));
+  }
+
+  function teacher(P) {
+    const cur = KK.curriculum['th-p4-math'];
+    const codes = [...new Set(Object.values(C.stations).flatMap((s) => s.indicators))];
+    return h('details', { class: 'panel' },
+      h('summary', {}, '👩‍🏫 ' + t('hub.parents')),
+      h('p', { class: 'small' }, t('hub.parents.note')),
+      h('h3', {}, t('hub.indicators')),
+      h('ul', { class: 'small' }, codes.map((c) => h('li', {}, `${c}: ${en() ? cur.indicators[c].en : cur.indicators[c].th}`))),
+      h('h3', {}, t('hub.textbook', { publisher: cur.textbook.publisher })),
+      h('ul', { class: 'small' }, [...new Set(Object.values(C.stations).flatMap((x) => x.textbook))].sort().map((l) => h('li', {}, `${l.replace('b', en() ? 'Book ' : 'เล่ม ').replace('-', ' #')}: ${cur.textbook.lessons[l]}`))),
+      h('h3', {}, t('hub.history')),
+      h('ul', { class: 'small' }, P.history.slice(0, 10).map((d) => h('li', {}, `${(d.when || '').slice(0, 10)} · ${t('branch.' + d.branch)}${d.topic && d.topic !== 'mixed' ? ' · ' + t('topic.' + d.topic) : ''} · ⭐ ${d.stars}/${d.max} · +${d.xp} XP`))),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn', type: 'button', on: { click: exportData } }, '⬇ ' + t('hub.export')),
+        h('button', { class: 'btn', type: 'button', on: { click: copyData } }, '📋 ' + t('hub.copy')),
+        h('button', { class: 'btn', type: 'button', style: resetArmed ? 'border-color:#d64545;color:#d64545' : '', on: { click: () => {
+          if (!resetArmed) { resetArmed = true; render(); return; }
+          resetArmed = false; store.resetAll(); render();
+        } } }, resetArmed ? t('hub.resetConfirm') : t('hub.reset'))));
+  }
+
+  function copyData(e) {
+    const b = e.currentTarget;
+    Promise.resolve().then(() => navigator.clipboard.writeText(store.exportJSON()))
+      .then(() => { b.textContent = '✓ ' + t('hub.copied'); }, () => { b.textContent = t('hub.copyFail'); });
+  }
+
+  function exportData() {
+    const blob = new Blob([store.exportJSON()], { type: 'application/json' });
+    const a = h('a', { href: URL.createObjectURL(blob), download: 'knowledge-kingdom-progress.json' });
+    document.body.append(a); a.click(); a.remove();
+  }
+
+  render();
+})();

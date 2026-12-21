@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "player": "Thai Prathom 4 students, aged 9-10, playing on school tablets, home phones or PCs.",
+  "goal": "Use the Prathom 4 maths topics in shop jobs where a wrong number has a visible consequence (short change, a half-empty tray, a cake box that is too full, a late delivery, a stall that does not fit the plan, a wrong bar).",
+  "rules": [
+    {
+      "id": "K1",
+      "station": "checkout",
+      "indicator": "ค1.1-ป4/9, ค1.1-ป4/10, ค1.1-ป4/11",
+      "statement": "The basket total is the sum of quantity × unit price for each line (two-step problem: multiply, then add).",
+      "boundary": "Whole-baht prices are multiplied; a baht-and-satang price only appears with quantity 1, because decimal multiplication is Prathom 5."
+    },
+    {
+      "id": "K2",
+      "station": "checkout",
+      "indicator": "ค1.1-ป4/15, ค2.1-ป3/1",
+      "statement": "Change = money paid − total, given in Thai coins and notes (25 and 50 satang; 1, 2, 5, 10 baht; 20, 50, 100, 500, 1,000 baht).",
+      "boundary": "Fewest pieces is rewarded through a mission, not required."
+    },
+    {
+      "id": "K3",
+      "station": "tray",
+      "indicator": "ค1.1-ป4/7, ค1.1-ป4/9",
+      "statement": "n items in containers of k fill ⌊n ÷ k⌋ containers with n mod k left over, and the remainder is always less than k.",
+      "boundary": "Dividend up to 4 digits in the prototype (curriculum allows 6); divisor up to 2 digits."
+    },
+    {
+      "id": "K4",
+      "station": "tag",
+      "indicator": "ค1.1-ป4/9",
+      "statement": "Price of one piece = pack price ÷ pieces in the pack, checked by multiplying back.",
+      "boundary": "Exact division only; unit prices are whole baht."
+    },
+    {
+      "id": "K5",
+      "station": "scale",
+      "indicator": "ค1.1-ป4/5, ค1.1-ป4/6, ค1.1-ป4/15",
+      "statement": "Weights in kilograms with 3 decimal places add by place value (1 kg = 1.000 kg = 1,000 g).",
+      "boundary": "Only addition and subtraction of decimals; the target always needs two or more bags."
+    },
+    {
+      "id": "K6",
+      "station": "bank",
+      "indicator": "ค1.1-ป4/1, ค1.1-ป4/2, ค1.1-ป4/7, ค1.1-ป4/8, ค1.1-ป4/11",
+      "statement": "Numbers over 100,000 are read and written by place value (ones to millions); addition and subtraction line up the places; rounding to the nearest thousand, ten thousand or hundred thousand looks at the next place down (5 or more rounds up).",
+      "boundary": "6 digits on branches 1-2 and 7 digits on branch 3. Thai number words use เอ็ด only after a non-zero tens digit."
+    },
+    {
+      "id": "K7",
+      "station": "bakery",
+      "indicator": "ค1.1-ป4/3, ค1.1-ป4/4, ค1.1-ป4/13, ค1.1-ป4/14",
+      "statement": "A fraction of a cake is n equal pieces of size 1/d; mixed numbers and improper fractions name the same amount; fractions add and subtract when one denominator is a multiple of the other.",
+      "boundary": "Denominators come from the families 2-4-8 and 3-6-12, as in IPST Book 2 #13. Amounts are counted exactly in 24ths."
+    },
+    {
+      "id": "K8",
+      "station": "clock",
+      "indicator": "ค2.1-ป4/1",
+      "statement": "End time = start time + duration; start time = end time − duration; duration is read from a timetable; 1 hour = 60 minutes.",
+      "boundary": "24-hour Thai time (09.40 น.). Durations up to 2 h, 4 h, then 10 h; branch 3 sometimes gives the duration in minutes only."
+    },
+    {
+      "id": "K9",
+      "station": "angle",
+      "indicator": "ค2.1-ป4/2, ค2.2-ป4/1",
+      "statement": "An angle is measured in degrees from 0 on one arm; acute < 90° = right < obtuse < 180° = straight < reflex < 360°.",
+      "boundary": "Steps of 10°, then 5° and 1°; reflex angles only on branch 3."
+    },
+    {
+      "id": "K10",
+      "station": "floor",
+      "indicator": "ค2.1-ป4/3, ค2.2-ป4/2",
+      "statement": "Area of a rectangle = width × length (square metres); perimeter = 2 × (width + length); a square has equal sides.",
+      "boundary": "Whole-metre sides up to 9, 12, then 15 m."
+    },
+    {
+      "id": "K11",
+      "station": "chart",
+      "indicator": "ค3.1-ป4/1",
+      "statement": "A bar chart shows each value as a bar on a scale where one square stands for 1, 2, 5, 10, 20 or 50; a two-way table is totalled before charting; questions are answered from the chart.",
+      "boundary": "Values are exact multiples of the scale. Read questions are the difference between the tallest and shortest bar, or the total."
+    }
+  ],
+  "sourcesToVerify": [
+    "หลักสูตรแกนกลางการศึกษาขั้นพื้นฐาน พ.ศ. 2551 (ฉบับปรับปรุง พ.ศ. 2560) คณิตศาสตร์ ป.4",
+    "หนังสือเรียนรายวิชาพื้นฐานคณิตศาสตร์ ป.4 เล่ม 1-2 (สสวท.) — not yet supplied"
+  ]
+}
