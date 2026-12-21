@@ -1,0 +1,144 @@
+# Knowledge Kingdom (อาณาจักรแห่งความรู้): architecture
+
+Browser learning games for Thai Prathom 4 students (aged 9–10). Mathematics, Science and English.
+Thai is the main UI language and English is the second one. No ads, no in-app purchases, no accounts,
+no server. Progress stays in the browser on the student's device.
+
+## 1. What we take from Game-Anything
+
+[Game-Anything](https://github.com/HKUDS/Game-Anything) (HKUDS, MIT licence) is a harness that helps an AI
+coding agent build browser learning games, plus 22 games built with it. Each game has the same layout:
+
+| Game-Anything piece | What it does | What Knowledge Kingdom does with it |
+| --- | --- | --- |
+| `game/rules.js` | Pure rules: no DOM, no `Math.random`, no clock | **Adopted.** `games/<game>/rules.js` is pure and seeded |
+| `ga-kernel.js` → `window.__GA__` | `reset / step / legalActions / state / snapshot / restore` | **Adopted** as `platform/kernel.js` (same API), so `ga verify` and agent play-testers can drive our games |
+| `game/main.js` | View only: draws state, sends actions | **Adopted** |
+| `design/knowledge.json` | Each deciding rule with its source and simplification boundary | **Adopted**, with curriculum indicator codes added |
+| `requirements.json` + `ga verify` | Scripted state checks, playability, newcomer, "ground truth" checks | **Adopted as idea**: `tests/` checks curriculum limits, perfect play, random play |
+| `i18n/<lang>.json` loaded with `fetch` | Message keys only in rules | Keys adopted; strings are `.js` files so games open from `file://` and offline |
+| Templates and style packs (e.g. `room-management`) | Starting points for a genre | Not used at runtime; Math Market is close to the room-management genre |
+| Node CLI, Chromium, Python toolchain | Authoring and verification | Optional for developers only; teachers and students need nothing installed |
+
+What Game-Anything does not provide, and we add: a shared player profile across games, XP, levels,
+missions and rewards, a kingdom hub, and a curriculum registry with limits the content must obey.
+
+## 2. Layers
+
+```
+index.html                      Kingdom hub (zones, branches, lessons, missions, rewards, teacher panel)
+platform/                       Subject-agnostic engine. Never mentions maths, science or English.
+  kernel.js                     Seeded rules runner, window.__GA__ contract
+  progress.js                   Profile, XP → level, missions, rewards, per-skill stats, localStorage
+  i18n.js                       t(key, vars), Thai default + English, shared number formats
+  sound.js                      Synthesised sounds + English speech (browser voice)
+  ui.css, hub.css, hub.js       Shared look and the hub
+curriculum/
+  th-p4-math.js                 Indicator codes (ค1.1 ป.4/…) + limits (max digits, decimal ops allowed)
+content/<game>/                 DATA ONLY: items, prices, branches (difficulty), missions, rewards, English lines
+games/<game>/
+  rules.js                      Shared pure core: day plan, hints, tries, stars, events
+  stations/<kind>.js            Pure rules for one station (gen, actions, check, reveal, solve)
+  views/<kind>.js               How one station is drawn
+  main.js, index.html, style.css View shell
+  ga.json, design/knowledge.json Game-Anything manifest + rule sources
+i18n/th.js, i18n/en.js          All UI words
+tests/                          Rules, curriculum guard rails, progress, browser smoke test
+```
+
+Data flow: `content` + `curriculum` → `rules` (pure) → state + events → `main.js` draws it →
+at the end of a day `progress.applyDay(profile, content.progression, state)` → localStorage.
+
+Rules never touch storage, the DOM or the clock. Content never contains logic beyond sentence
+builders for English. A curriculum designer can change prices, ranges, missions, rewards or wording
+without reading game code, and the tests tell them if a change breaks a Prathom 4 limit.
+
+## 3. Math Market
+
+One work day is a queue of station jobs. Each is an action with a visible consequence, not a quiz.
+In the hub the student picks a branch (difficulty) and a lesson: one IPST chapter (6 jobs from its
+stations) or "all topics" (7-8 mixed jobs).
+
+| Station | Player action | Maths | Indicators |
+| --- | --- | --- | --- |
+| 🏦 Market bank | Type a deposit written in words; add or subtract branch takings; round yearly sales | numbers over 100,000, +, −, rounding | ค1.1 ป.4/1, 4/2, 4/7, 4/8, 4/11 |
+| 🧾 Checkout | Type the basket total on the register (qty × price, then add) | ×, two-step problems | ค1.1 ป.4/9, 4/10, 4/11 |
+| 🪙 Change | Pick coins and notes from the drawer | − with baht and satang | ค1.1 ป.4/15, ค2.1 ป.3/1 |
+| 📦 Stock room | Set how many trays/crates to fill with −/+1, 10, 100 | ÷ with remainder, estimation | ค1.1 ป.4/7, 4/9 |
+| 🏷️ Price tags | Write the price of one piece of a multipack | exact ÷, check by × | ค1.1 ป.4/9 |
+| ⏰ Work schedule | Turn a clock to when a job ends or must start; read a timetable and set how long a job took | time, hours and minutes | ค2.1 ป.4/1 |
+| 🧁 Bakery | Cut whole cakes and 1/2…1/12 pieces into a box to match an order (3/4, 1 2/3, 7/4, 2 − 5/6…) | fractions, mixed numbers, + and − | ค1.1 ป.4/3, 4/4, 4/13, 4/14 |
+| ⚖️ Scale | Put 0.050–1.000 kg bags on the scale to hit e.g. 1.375 kg | decimals to 3 places | ค1.1 ป.4/5, 4/6, 4/15 |
+| 📐 Sign workshop | Turn a sign arm on a protractor to an exact angle or to a kind of angle | measuring and naming angles | ค2.1 ป.4/2, ค2.2 ป.4/1 |
+| 🧱 Stall builder | Set width and length on a square-metre grid to match an area and/or fence length | area, perimeter, squares | ค2.1 ป.4/3, ค2.2 ป.4/2 |
+| 📊 Sales report | Raise bars with ▲ ▼ on a 1/2/5/10/20/50 scale from a table (two-way on branch 3), then answer from the chart with the table hidden | bar charts, two-way tables | ค3.1 ป.4/1 |
+
+Each station is a pair of small files: `stations/<kind>.js` (pure rules: gen, actions, apply, check,
+reveal, solve) and `views/<kind>.js` (drawing only). `rules.js` is the shared core: the day plan, hints,
+keypad, wrong-try counting, stars and events. A new topic is one new pair plus content and strings.
+
+Branches (difficulty): Village shop (running totals shown, small numbers, 10° and 5-minute steps) →
+Fresh market (level 3, totals hidden, larger ranges, 1-minute and 1° steps) → Big mall (level 5,
+7-digit numbers, satang prices, 0.050 kg bags, reflex angles, two-way tables).
+English-speaking customers order in English at the checkout, scale and bank, with a 🔊 listen button and a
+word list; the quantities are only in the English sentence.
+
+Feedback: a wrong try says which way it is off ("too much change", "too early", "the area is 24 sq m,
+too small"). A hint costs one star. After three wrong tries the game shows the working and moves on with
+0 stars. Every finished job shows the number sentence for what the student just did.
+
+Curriculum guard rails enforced by the generators and the tests: products ≤ 6 digits, dividend
+≤ 6 digits, divisor ≤ 2 digits, decimals only added or subtracted (a satang price always has quantity 1,
+because decimal multiplication is Prathom 5), weights ≤ 3 decimal places, all change payable in Thai money,
+fraction denominators where one is a multiple of the other, bar values exact on the chart scale.
+
+## 4. Progress, XP, missions, rewards
+
+- XP: 5 per star, 2 per job, 5 per English customer, 20 for a passed day, plus mission XP.
+- Levels 1–10 with Thai/English job titles; branches unlock at level 3 and 5.
+- Missions count rule events (`change-ok`, `tray-ok`, `english-ok`, `day-perfect`…). Each pays XP and a
+  shop decoration once.
+- Saved in `localStorage` key `knowledge-kingdom.v1`. An unfinished day is saved after every action and
+  can be continued after a refresh. The teacher panel exports the profile as JSON or erases it.
+
+## 5. Adding Science and English later
+
+Each new game is a new `content/<game>/` + `games/<game>/` pair and a `curriculum/th-p4-<subject>.js`.
+It reuses the kernel, progress, i18n, sound and hub without changes; the hub only needs one zone entry.
+Per the brief, these are not built until the Math Market prototype has been tested with students.
+
+## 6. Content review against textbooks
+
+Checked on 2026-12-21 against the IPST (สสวท.) Prathom 4 Math lesson lists (proj14.ipst.ac.th, Book 1 and
+Book 2). Those pages list lesson titles and videos, not the book text, so the check covers topics, order and
+number ranges, not page-level wording. Each station names its lessons in `content/math-market/levels.js`
+(`textbook`), and `curriculum/th-p4-math.js` keeps the lesson titles. The hub's teacher panel lists them.
+
+| Station | IPST lessons | Result |
+| --- | --- | --- |
+| Checkout | B1 #24, #26 (multi-digit ×), #43 (brackets), #50, #52 (two-step problems); B2 #24-25 (2-place decimal +) | Matches |
+| Change | B2 #27-28 (decimal − with and without regrouping) | Matches; money itself is a P.3 context |
+| Stock room | B1 #31-32 (long division, 2-digit divisor), #38 (product closest to a given number), #40 | Matches; #38 is exactly the tray mechanic |
+| Price tags | B1 #35 (× and ÷ relationship), #37 (unknown in a ÷ sentence), #41 | Matches |
+| Scale | B2 #19-21 (decimals with 1, 2, then 3 places for quantities), #23, #26, #29 | **Changed**: branches now use 1, 2, then 3 decimal places |
+| Bank (v0.3) | B1 #1-2, #6, #8 (reading, writing, place value), #10-11 (compare), #16 (rounding), #19 (+ − of big numbers) | New |
+| Work schedule (v0.3) | B1 #58, #60, #62-64 (time, durations, timetables) | New |
+| Bakery (v0.3) | B2 #1, #5-7 (fractions, mixed numbers), #13 (+ with one denominator a multiple of the other), #15, #17-18 (−, word problems) | New |
+| Sign workshop (v0.3) | B2 #36-41 (measure, draw, name angles) | New |
+| Stall builder (v0.3) | B2 #42, #45, #50-51, #53 (rectangles, perimeter, area) | New |
+| Sales report (v0.3) | B2 #56-60 (bar charts, two-way tables) | New |
+
+Not covered yet: averages (B1 #55-56), diagonals and square-wa units (B2 #43, #46, #48, #52), school timetable reading (B1 #61).
+Still open: how the book writes a remainder (the game shows `150 ÷ 12 = 12 เศษ 6`), and Book 1 also teaches
+short division and 3-digit divisors (#29, #33-34), which the game leaves out to stay within the indicator's 2-digit limit.
+`verified` stays `false` until a teacher checks the book pages.
+
+## 7. Running and testing
+
+- Play: open `index.html` from any static server (or the published link). No build step.
+- `npm test`: generates 15,540 jobs across all branches and lessons and checks the limits; plays perfect
+  days (must win with full stars), three wrong tries on every station (must show the working) and random
+  days (must always end); checks textbook ids, Thai/English number words, missions and levels.
+- `tests/browser.smoke.mjs`: plays every lesson on every branch through the real buttons at phone, tablet
+  and PC sizes (with a hint and a wrong try on each job) and fails on page errors, untranslated text and
+  sideways scrolling.
