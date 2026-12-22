@@ -16,6 +16,7 @@
       o.start(t0); o.stop(t0 + dur + 0.02);
     } catch (e) { /* audio not available */ }
   }
+  const voice = () => { try { const all = root.speechSynthesis.getVoices(); return all.find((v) => /^en[-_]US/i.test(v.lang)) || all.find((v) => /^en/i.test(v.lang)); } catch (e) { return null; } };
   KK.sound = {
     set: (v) => { on = !!v; },
     get on() { return on; },
@@ -25,10 +26,13 @@
     bad: () => { tone(220, 0.18, 'sawtooth', 0, 0.06); tone(180, 0.22, 'sawtooth', 0.12, 0.05); },
     win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, 'triangle', i * 0.12)),
     // English listening practice with the browser's own speech voice, when there is one.
+    canSay: () => !!voice(), // only then may a game hide the text of a listening job
+    onVoices(f) { try { root.speechSynthesis.addEventListener('voiceschanged', f); } catch (e) { /* no speech here */ } },
     say(text) {
       try {
         const u = new root.SpeechSynthesisUtterance(text);
         u.lang = 'en-US'; u.rate = 0.85;
+        const v = voice(); if (v) u.voice = v;
         root.speechSynthesis.cancel(); root.speechSynthesis.speak(u);
         return true;
       } catch (e) { return false; }

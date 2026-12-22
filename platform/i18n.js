@@ -10,6 +10,10 @@
     if (s === undefined) return key;
     return String(s).replace(/\{(\w+)\}/g, (_, n) => (vars[n] === undefined ? `{${n}}` : String(vars[n])));
   }
+  // A game's own wording when it has one ("ev.end.won"), otherwise the shared wording ("end.won").
+  function scoped(prefix) {
+    return (key, vars) => t(prefix && KK.strings.th[prefix + '.' + key] !== undefined ? prefix + '.' + key : key, vars);
+  }
   function apply(scope) {
     const el = scope || root.document;
     el.querySelectorAll('[data-i18n]').forEach((e) => { e.textContent = t(e.dataset.i18n); });
@@ -17,7 +21,7 @@
     if (root.document) root.document.documentElement.lang = lang;
   }
   KK.i18n = {
-    t, apply,
+    t, scoped, apply,
     get lang() { return lang; },
     set(l) { lang = l === 'en' ? 'en' : 'th'; },
   };

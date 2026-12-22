@@ -29,20 +29,23 @@ missions and rewards, a kingdom hub, and a curriculum registry with limits the c
 index.html                      Kingdom hub (zones, branches, lessons, missions, rewards, teacher panel)
 platform/                       Subject-agnostic engine. Never mentions maths, science or English.
   kernel.js                     Seeded rules runner, window.__GA__ contract
+  day.js                        Rules of a work day: job queue, hints, tries, stars, XP (pure)
+  day-view.js, day.css          Screen shell of a work day: top bar, feedback, end screen, keyboard, saving
   progress.js                   Profile, XP → level, missions, rewards, per-skill stats, localStorage
   i18n.js                       t(key, vars), Thai default + English, shared number formats
   sound.js                      Synthesised sounds + English speech (browser voice)
   ui.css, hub.css, hub.js       Shared look and the hub
 curriculum/
   th-p4-math.js                 Indicator codes (ค1.1 ป.4/…) + limits (max digits, decimal ops allowed)
+  th-p4-english.js              Indicator codes (ต1.1 ป.4/…), DLTV lesson list, vocabulary limit
 content/<game>/                 DATA ONLY: items, prices, branches (difficulty), missions, rewards, English lines
 games/<game>/
-  rules.js                      Shared pure core: day plan, hints, tries, stars, events
+  rules.js                      What the game's stations share, on top of platform/day.js
   stations/<kind>.js            Pure rules for one station (gen, actions, check, reveal, solve)
   views/<kind>.js               How one station is drawn
-  main.js, index.html, style.css View shell
+  main.js, index.html, style.css Start-up, on top of platform/day-view.js
   ga.json, design/knowledge.json Game-Anything manifest + rule sources
-i18n/th.js, i18n/en.js          All UI words
+i18n/th.js, i18n/en.js          Shared and maths UI words; english-village.<lang>.js for English Village
 tests/                          Rules, curriculum guard rails, progress, browser smoke test
 ```
 
@@ -74,8 +77,8 @@ stations) or "all topics" (7-8 mixed jobs).
 | 📊 Sales report | Raise bars with ▲ ▼ on a 1/2/5/10/20/50 scale from a table (two-way on branch 3), then answer from the chart with the table hidden | bar charts, two-way tables | ค3.1 ป.4/1 |
 
 Each station is a pair of small files: `stations/<kind>.js` (pure rules: gen, actions, apply, check,
-reveal, solve) and `views/<kind>.js` (drawing only). `rules.js` is the shared core: the day plan, hints,
-keypad, wrong-try counting, stars and events. A new topic is one new pair plus content and strings.
+reveal, solve) and `views/<kind>.js` (drawing only). `platform/day.js` is the shared core: the day plan, hints,
+wrong-try counting, stars and events. `rules.js` adds money and the keypad. A new topic is one new pair plus content and strings.
 
 Branches (difficulty): Village shop (running totals shown, small numbers, 10° and 5-minute steps) →
 Fresh market (level 3, totals hidden, larger ranges, 1-minute and 1° steps) → Big mall (level 5,
@@ -101,13 +104,43 @@ fraction denominators where one is a multiple of the other, bar values exact on 
 - Saved in `localStorage` key `knowledge-kingdom.v1`. An unfinished day is saved after every action and
   can be continued after a refresh. The teacher panel exports the profile as JSON or erases it.
 
-## 5. Adding Science and English later
+## 5. English Village (v0.4)
 
-Each new game is a new `content/<game>/` + `games/<game>/` pair and a `curriculum/th-p4-<subject>.js`.
-It reuses the kernel, progress, i18n, sound and hub without changes; the hub only needs one zone entry.
-Per the brief, these are not built until the Math Market prototype has been tested with students.
+The student helps an English-speaking village for a day. Every job is an action that shows whether the English
+was understood. Lessons follow the six units of the national DLTV course (อ14101); "all topics" mixes them.
 
-## 6. Content review against textbooks
+| Station | Player action | English | Unit |
+| --- | --- | --- | --- |
+| 💬 Reception desk | Put word tiles in order to answer a visitor | questions and replies, word order | 1-6 |
+| 🪧 Sign workshop | Spell the word for a picture with letter tiles | vocabulary | 1-6 |
+| 🌳 Family tree | Put name cards on Mary's family tree | family words, my father's sister | 1 |
+| 🏫 Classroom | Put things where the teacher says | on, under, in, next to, behind, between | 2 |
+| 🗺️ Village map | Turn and walk block by block | places, turn left/right, between | 2 |
+| ⏰ My day | Put activities on a timetable | routines, clock times, -s verbs | 2 |
+| 🍽️ Restaurant | Fill a tray | food, amounts, "not three, four" | 3 |
+| 🏥 Clinic | Tick symptoms, then fill in the advice card | I have a ..., should / shouldn't | 3 |
+| 🎨 Clubs | Put friends in clubs from clues | likes, doesn't like, enjoys | 4 |
+| 👕 Weather & clothes | Dress a friend | weather, clothes, colours | 5 |
+| 🦁 Zoo | Feed every animal that fits | can / can't, have, eat | 5 |
+| 🎉 Festival | Set the date, pack the box | ordinals, months, festivals | 6 |
+
+Areas: Village Gate (short sentences, Thai labels) → Village Square (level 3, no labels, about a quarter of the
+jobs outside the reception desk and sign workshop are listening jobs) → World Harbour (level 5, several sentences, clues, about half are listening jobs).
+A listening job hides the text and speaks it with the browser's English voice. A hint shows the text and a word list.
+If the device has no English voice the text is always shown. Three ways of answering (match, tiles, picks) live in
+`games/english-village/rules.js` and are shared by the stations.
+
+Checked by `tests/english.test.mjs`: one clear answer per job, directions that lead to the target, club clues with one
+solution, no unclear animal facts, at most 700 different words (567 now; the curriculum expects about 550-700).
+
+Not covered: speaking and reading aloud (the game cannot judge pronunciation), free writing, longer stories, and some
+DLTV lessons (handicrafts, herbs, recycling, Visakha Bucha, Our King). The indicator wording was compared with a published school
+curriculum document and lesson titles with dltv.ac.th (2026-12-22). No English textbook has been checked, so `verified` stays `false`.
+
+Adding Science: a new `content/<game>/` + `games/<game>/` pair, `curriculum/th-p4-science.js`, and one entry in `LANDS` in
+`platform/hub.js`. The day engine, screen shell, progress, i18n and sound are reused.
+
+## 6. Maths content review against textbooks
 
 Checked on 2026-12-21 against the IPST (สสวท.) Prathom 4 Math lesson lists (proj14.ipst.ac.th, Book 1 and
 Book 2). Those pages list lesson titles and videos, not the book text, so the check covers topics, order and
@@ -139,6 +172,7 @@ short division and 3-digit divisors (#29, #33-34), which the game leaves out to 
 - `npm test`: generates 15,540 jobs across all branches and lessons and checks the limits; plays perfect
   days (must win with full stars), three wrong tries on every station (must show the working) and random
   days (must always end); checks textbook ids, Thai/English number words, missions and levels.
-- `tests/browser.smoke.mjs`: plays every lesson on every branch through the real buttons at phone, tablet
+- `npm test` also runs the English Village checks (39,300 jobs, see section 5).
+- `tests/browser.smoke.mjs`: plays every lesson of both games on every branch through the real buttons at phone, tablet
   and PC sizes (with a hint and a wrong try on each job) and fails on page errors, untranslated text and
   sideways scrolling.

@@ -1,0 +1,42 @@
+{
+  "id": "kk-english-village",
+  "license": {
+    "code": "MIT"
+  },
+  "title": "English Village (หมู่บ้านภาษาอังกฤษ)",
+  "tagline": "Help an English-speaking village for a day: answer visitors, spell signs, complete family trees, set up the classroom, follow directions, plan routines, serve food, help the doctor, match clubs, dress for the weather, feed animals and prepare festivals.",
+  "knowledgeGoal": "Prathom 4 English (Thai core curriculum 2551): understand simple spoken and written English and act on it, build short sentences, and spell everyday words, across the six units of the DLTV course.",
+  "genre": "village helper (station jobs)",
+  "playerModes": [
+    "single"
+  ],
+  "minutes": 10,
+  "entry": "index.html",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "i18n": {
+    "locales": [
+      "th",
+      "en"
+    ],
+    "default": "th",
+    "dir": "../../i18n"
+  },
+  "contract": "window.__GA__ = { reset({seed, branch, topic}), state, status, legalActions, step, progress, snapshot, restore, phase }",
+  "difficulties": [
+    1,
+    2,
+    3
+  ],
+  "topics": [
+    "mixed",
+    "u1",
+    "u2",
+    "u3",
+    "u4",
+    "u5",
+    "u6"
+  ]
+}

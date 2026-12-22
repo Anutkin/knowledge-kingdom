@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>หมู่บ้านภาษาอังกฤษ · อาณาจักรแห่งความรู้</title>
+<meta name="claude:search" content="English Village is a village-helper game in Thai for Grade 4 English. Players answer visitors with word tiles, spell signs, complete a family tree, set up a classroom, follow directions on a map, plan a daily routine, serve a restaurant, help a doctor, match clubs, dress for the weather, feed zoo animals and prepare festivals.">
+<link rel="stylesheet" href="../../platform/ui.css">
+<link rel="stylesheet" href="../../platform/day.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<noscript>เกมนี้ต้องเปิด JavaScript</noscript>
+<!-- platform (subject-agnostic) -->
+<script src="../../platform/kernel.js"></script>
+<script src="../../platform/i18n.js"></script>
+<script src="../../platform/progress.js"></script>
+<script src="../../platform/sound.js"></script>
+<script src="../../platform/day.js"></script>
+<script src="../../platform/day-view.js"></script>
+<!-- curriculum + content (data only) -->
+<script src="../../curriculum/th-p4-english.js"></script>
+<script src="../../content/english-village/levels.js"></script>
+<script src="../../content/english-village/progression.js"></script>
+<script src="../../content/english-village/words.js"></script>
+<script src="../../content/english-village/sentences.js"></script>
+<script src="../../i18n/th.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../i18n/english-village.th.js"></script>
+<script src="../../i18n/english-village.en.js"></script>
+<!-- game logic, then the view -->
+<script src="stations/talk.js"></script>
+<script src="stations/spell.js"></script>
+<script src="stations/family.js"></script>
+<script src="stations/room.js"></script>
+<script src="stations/walk.js"></script>
+<script src="stations/day.js"></script>
+<script src="stations/cafe.js"></script>
+<script src="stations/clinic.js"></script>
+<script src="stations/club.js"></script>
+<script src="stations/dress.js"></script>
+<script src="stations/zoo.js"></script>
+<script src="stations/festival.js"></script>
+<script src="rules.js"></script>
+<!-- views: one per station -->
+<script src="views/talk.js"></script>
+<script src="views/spell.js"></script>
+<script src="views/family.js"></script>
+<script src="views/room.js"></script>
+<script src="views/walk.js"></script>
+<script src="views/day.js"></script>
+<script src="views/cafe.js"></script>
+<script src="views/clinic.js"></script>
+<script src="views/club.js"></script>
+<script src="views/dress.js"></script>
+<script src="views/zoo.js"></script>
+<script src="views/festival.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
