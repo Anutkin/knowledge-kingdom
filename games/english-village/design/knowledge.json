@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "player": "Thai Prathom 4 students, aged 9-10, playing on school tablets, home phones or PCs.",
+  "goal": "Understand short English texts well enough to do something with them, and build and spell simple English.",
+  "rules": [
+    {
+      "id": "E1",
+      "station": "talk",
+      "indicator": "ต1.2-ป4/1, ต1.2-ป4/4, ต2.2-ป4/1",
+      "statement": "A reply is right when the tiles make a grammatical English sentence with the given Thai meaning.",
+      "boundary": "Other natural word orders are listed one by one in sentences.js (alt). Very unusual but possible orders may be refused."
+    },
+    {
+      "id": "E2",
+      "station": "spell",
+      "indicator": "ต1.1-ป4/2",
+      "statement": "The letters spell the word for the picture and its Thai meaning.",
+      "boundary": "British spelling. Reading aloud is not checked."
+    },
+    {
+      "id": "E3",
+      "station": "family",
+      "indicator": "ต1.1-ป4/4, ต1.3-ป4/2",
+      "statement": "Family words and possessives (my father's sister) each name one person on the tree.",
+      "boundary": "Only the father's side is shown, so grandfather = ปู่ and aunt = father's sister."
+    },
+    {
+      "id": "E4",
+      "station": "room",
+      "indicator": "ต1.1-ป4/1, ต1.3-ป4/2",
+      "statement": "on, under, in, in front of, next to, behind and between each match one place in the picture.",
+      "boundary": "One picture; every phrase fits exactly one marked place."
+    },
+    {
+      "id": "E5",
+      "station": "walk",
+      "indicator": "ต1.1-ป4/1",
+      "statement": "Left and right are relative to the way the walker faces; one block is one step on the map.",
+      "boundary": "Paths run only up, down, left and right."
+    },
+    {
+      "id": "E6",
+      "station": "day",
+      "indicator": "ต1.1-ป4/4",
+      "statement": "Clock times are read as hour + minutes (six thirty p.m. = 6:30 p.m.).",
+      "boundary": "half past and quarter past/to are not used."
+    },
+    {
+      "id": "E7",
+      "station": "cafe",
+      "indicator": "ต1.1-ป4/1, ต1.1-ป4/3",
+      "statement": "The tray matches the final order, including corrections (Four cups, not three cups).",
+      "boundary": "Whole numbers up to six."
+    },
+    {
+      "id": "E8",
+      "station": "clinic",
+      "indicator": "ต1.1-ป4/1, ต1.1-ป4/3",
+      "statement": "should = do it, shouldn't = do not do it; anything not said is left empty.",
+      "boundary": "Everyday school health advice only, not medical guidance."
+    },
+    {
+      "id": "E9",
+      "station": "club",
+      "indicator": "ต1.1-ป4/4, ต1.3-ป4/2",
+      "statement": "likes / enjoys / favourite and doesn't like place every friend in exactly one club.",
+      "boundary": "Tests check that each set of clues has one solution."
+    },
+    {
+      "id": "E10",
+      "station": "dress",
+      "indicator": "ต1.1-ป4/3",
+      "statement": "Clothes and colours match the text.",
+      "boundary": "Eight basic colours; one item per body part."
+    },
+    {
+      "id": "E11",
+      "station": "zoo",
+      "indicator": "ต1.1-ป4/1, ต3.1-ป4/1",
+      "statement": "Feed every shown animal for which the statement is true.",
+      "boundary": "Facts that are not clear-cut (can a tiger swim?) are null, and those animals are never shown for that question."
+    },
+    {
+      "id": "E12",
+      "station": "festival",
+      "indicator": "ต1.1-ป4/3, ต2.1-ป4/2",
+      "statement": "Fixed dates: New Year's Day 1 Jan, Valentine's Day 14 Feb, Songkran 13 Apr, Halloween 31 Oct, Christmas 25 Dec.",
+      "boundary": "Loy Krathong and Easter move every year, so no date is asked."
+    }
+  ]
+}

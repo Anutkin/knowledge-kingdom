@@ -3,11 +3,22 @@
   const KK = window.KK;
   const { t } = KK.i18n;
   const store = KK.progress.store;
-  const C = KK.content.mathMarket;
-  const GAME = 'mathMarket';
+  // One entry per playable land. prefix = the game's own wording in i18n ("ev.hub.rewards" before "hub.rewards").
+  const LANDS = [
+    { id: 'mathMarket', zone: 'math', emoji: '🛒', path: 'games/math-market/index.html', curriculum: 'th-p4-math', prefix: '' },
+    { id: 'englishVillage', zone: 'english', emoji: '🗣️', path: 'games/english-village/index.html', curriculum: 'th-p4-english', prefix: 'ev' },
+  ];
   const params = new URLSearchParams(location.search);
+  if (LANDS.some((l) => l.id === params.get('zone'))) store.setSettings({ zone: params.get('zone') });
   if (params.get('lang')) store.setSettings({ lang: params.get('lang') === 'en' ? 'en' : 'th' });
   let settings = store.settings();
+  let land, C, g; // the chosen land, its content and its wording
+  function choose(id) {
+    land = LANDS.find((l) => l.id === id) || LANDS[0];
+    C = KK.content[land.id];
+    g = KK.i18n.scoped(land.prefix);
+  }
+  choose(settings.zone);
   KK.i18n.set(settings.lang);
   const root = document.getElementById('hub');
   let branch = null;
@@ -32,12 +43,12 @@
     KK.i18n.set(settings.lang);
     document.documentElement.lang = KK.i18n.lang;
     document.title = t('app.title');
-    const P = store.game(GAME);
+    const P = store.game(land.id);
     const player = store.player();
     const lv = KK.progress.levelOf(P.xp, C.levels);
     const unlocked = (b) => lv.level >= C.branches[b].unlockLevel;
     if (branch === null || !unlocked(branch)) branch = [3, 2, 1].find(unlocked);
-    const run = store.run(GAME);
+    const run = store.run(land.id);
     const pct = lv.next ? Math.round(100 * (P.xp - lv.base) / (lv.next - lv.base)) : 100;
 
     root.replaceChildren(
@@ -60,32 +71,33 @@
       h('section', {},
         h('h2', {}, t('hub.zones')),
         h('div', { class: 'zones' },
-          h('div', { class: 'panel zone open' }, h('div', { class: 'em' }, '🛒'), h('h3', {}, t('zone.math')), h('div', { class: 'small' }, t('zone.math.desc'))),
-          h('div', { class: 'panel zone locked' }, h('div', { class: 'em' }, '🔬'), h('h3', {}, t('zone.science')), h('div', { class: 'small' }, '🔒 ' + t('zone.soon'))),
-          h('div', { class: 'panel zone locked' }, h('div', { class: 'em' }, '🗣️'), h('h3', {}, t('zone.english')), h('div', { class: 'small' }, '🔒 ' + t('zone.soon'))))),
+          LANDS.map((l) => h('button', { class: 'panel zone open' + (l === land ? ' sel' : ''), type: 'button', 'data-zone': l.id, 'aria-pressed': String(l === land),
+            on: { click: () => { store.setSettings({ zone: l.id }); choose(l.id); branch = null; topic = 'mixed'; render(); } } },
+          h('span', { class: 'em' }, l.emoji), h('b', { class: 'zname' }, t('zone.' + l.zone)), h('span', { class: 'small' }, t(`zone.${l.zone}.desc`)))),
+          h('div', { class: 'panel zone locked' }, h('span', { class: 'em' }, '🔬'), h('b', { class: 'zname' }, t('zone.science')), h('span', { class: 'small' }, '🔒 ' + t('zone.soon'))))),
 
       h('section', { class: 'panel' },
-        h('h2', { style: 'margin-top:0' }, '🛒 ' + t('zone.math') + ' · ' + t('hub.branches')),
+        h('h2', { style: 'margin-top:0' }, land.emoji + ' ' + t('zone.' + land.zone) + ' · ' + g('hub.branches')),
         h('div', { class: 'branches' }, [1, 2, 3].map((b) => h('button', {
           class: 'branch' + (b === branch ? ' sel' : ''), type: 'button', disabled: !unlocked(b), 'aria-pressed': String(b === branch),
           on: { click: () => { branch = b; render(); } },
-        }, h('span', { class: 'em' }, C.branches[b].emoji), h('b', {}, t('branch.' + b)), h('span', { class: 'small' }, t('branch.' + b + '.desc')),
+        }, h('span', { class: 'em' }, C.branches[b].emoji), h('b', {}, g('branch.' + b)), h('span', { class: 'small' }, g('branch.' + b + '.desc')),
           h('span', { class: 'small muted' }, unlocked(b) ? (P.best[b] ? t('branch.best', { stars: P.best[b] }) : '') : t('branch.locked', { level: C.branches[b].unlockLevel }))))),
         h('h3', {}, '📚 ' + t('hub.topics')),
-        h('div', { class: 'small muted' }, t('hub.topicsHint')),
+        h('div', { class: 'small muted' }, g('hub.topicsHint')),
         h('div', { class: 'topics' }, C.topics.map((x) => h('button', {
           class: 'topic' + (x.id === topic ? ' sel' : ''), type: 'button', 'aria-pressed': String(x.id === topic), 'data-topic': x.id,
           on: { click: () => { topic = x.id; render(); } },
         }, t('topic.' + x.id)))),
         h('div', { class: 'row', style: 'margin-top:12px' },
-          h('a', { class: 'btn go', style: 'text-decoration:none;font-size:22px', href: gameUrl({ branch, topic }), 'data-action': 'play' }, '▶ ' + t('hub.play')),
+          h('a', { class: 'btn go', style: 'text-decoration:none;font-size:22px', href: gameUrl({ branch, topic }), 'data-action': 'play' }, '▶ ' + g('hub.play')),
           run && run.phase !== 'done' ? h('a', { class: 'btn primary', style: 'text-decoration:none', href: gameUrl({ continue: 1 }) }, '⏯ ' + t('hub.continue')) : null)),
 
       h('div', { class: 'grid2' },
         h('section', { class: 'panel' }, h('h2', { style: 'margin-top:0' }, '🎯 ' + t('hub.missions')), missions(P)),
         h('section', { class: 'panel' },
-          h('h2', { style: 'margin-top:0' }, '🎁 ' + t('hub.rewards')),
-          h('div', { class: 'shelf' }, P.rewards.length ? P.rewards.map((id) => h('span', { title: en() ? C.rewards[id].en : C.rewards[id].th }, C.rewards[id].emoji)) : h('span', { class: 'small muted' }, t('hub.noRewards'))),
+          h('h2', { style: 'margin-top:0' }, '🎁 ' + g('hub.rewards')),
+          h('div', { class: 'shelf' }, P.rewards.length ? P.rewards.map((id) => h('span', { title: en() ? C.rewards[id].en : C.rewards[id].th }, C.rewards[id].emoji)) : h('span', { class: 'small muted' }, g('hub.noRewards'))),
           h('h2', {}, '📈 ' + t('hub.skills')), skills(P))),
 
       teacher(P));
@@ -94,7 +106,7 @@
   function gameUrl(q) {
     const p = new URLSearchParams(q);
     if (en()) p.set('lang', 'en');
-    return 'games/math-market/index.html?' + p.toString();
+    return land.path + '?' + p.toString();
   }
 
   function nameForm(player) {
@@ -125,17 +137,17 @@
   }
 
   function teacher(P) {
-    const cur = KK.curriculum['th-p4-math'];
+    const cur = KK.curriculum[land.curriculum];
     const codes = [...new Set(Object.values(C.stations).flatMap((s) => s.indicators))];
     return h('details', { class: 'panel' },
       h('summary', {}, '👩‍🏫 ' + t('hub.parents')),
       h('p', { class: 'small' }, t('hub.parents.note')),
       h('h3', {}, t('hub.indicators')),
       h('ul', { class: 'small' }, codes.map((c) => h('li', {}, `${c}: ${en() ? cur.indicators[c].en : cur.indicators[c].th}`))),
-      h('h3', {}, t('hub.textbook', { publisher: cur.textbook.publisher })),
-      h('ul', { class: 'small' }, [...new Set(Object.values(C.stations).flatMap((x) => x.textbook))].sort().map((l) => h('li', {}, `${l.replace('b', en() ? 'Book ' : 'เล่ม ').replace('-', ' #')}: ${cur.textbook.lessons[l]}`))),
+      h('h3', {}, g('hub.textbook', { publisher: cur.textbook.publisher })),
+      h('ul', { class: 'small' }, [...new Set(Object.values(C.stations).flatMap((x) => x.textbook))].sort().map((l) => h('li', {}, `${l.replace('b', en() ? 'Book ' : 'เล่ม ').replace('u', 'Unit ').replace('-', ' #')}: ${cur.textbook.lessons[l]}`))),
       h('h3', {}, t('hub.history')),
-      h('ul', { class: 'small' }, P.history.slice(0, 10).map((d) => h('li', {}, `${(d.when || '').slice(0, 10)} · ${t('branch.' + d.branch)}${d.topic && d.topic !== 'mixed' ? ' · ' + t('topic.' + d.topic) : ''} · ⭐ ${d.stars}/${d.max} · +${d.xp} XP`))),
+      h('ul', { class: 'small' }, P.history.slice(0, 10).map((d) => h('li', {}, `${(d.when || '').slice(0, 10)} · ${g('branch.' + d.branch)}${d.topic && d.topic !== 'mixed' ? ' · ' + t('topic.' + d.topic) : ''} · ⭐ ${d.stars}/${d.max} · +${d.xp} XP`))),
       h('div', { class: 'row' },
         h('button', { class: 'btn', type: 'button', on: { click: exportData } }, '⬇ ' + t('hub.export')),
         h('button', { class: 'btn', type: 'button', on: { click: copyData } }, '📋 ' + t('hub.copy')),

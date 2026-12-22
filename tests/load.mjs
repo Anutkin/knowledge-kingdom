@@ -7,10 +7,12 @@ export function load() {
   const ctx = { console };
   ctx.globalThis = ctx;
   vm.createContext(ctx);
-  const stations = fs.readdirSync(path.join(root, 'games/math-market/stations')).filter((f) => f.endsWith('.js')).map((f) => 'games/math-market/stations/' + f);
-  for (const f of ['platform/kernel.js', 'curriculum/th-p4-math.js', 'content/math-market/items.js',
+  const scripts = (dir) => fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith('.js')).map((f) => dir + '/' + f);
+  for (const f of ['platform/kernel.js', 'platform/day.js', 'curriculum/th-p4-math.js', 'content/math-market/items.js',
     'content/math-market/levels.js', 'content/math-market/progression.js', 'content/math-market/numbers.js',
-    'content/math-market/english.js', ...stations, 'games/math-market/rules.js', 'platform/progress.js']) {
+    'content/math-market/english.js', ...scripts('games/math-market/stations'), 'games/math-market/rules.js',
+    'curriculum/th-p4-english.js', ...scripts('content/english-village'), ...scripts('games/english-village/stations'), 'games/english-village/rules.js',
+    'i18n/th.js', 'i18n/en.js', 'i18n/english-village.th.js', 'i18n/english-village.en.js', 'platform/progress.js']) {
     if (fs.existsSync(path.join(root, f))) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
   return ctx.KK;
