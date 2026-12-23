@@ -1,0 +1,27 @@
+/* Cards, places, groups and picture choices (platform/answers-view.js), shared by several games. */
+h4 { margin: 0 0 8px; }
+.btn[disabled].on, .place[disabled], .used[disabled] { opacity: 1; }
+.btn small, .spot small, .cell small, .dish small, .club small { display: block; font-size: 13px; line-height: 1.2; font-weight: 600; }
+.em { font-size: 34px; line-height: 1.15; }
+.pic { display: grid; justify-items: center; gap: 2px; }
+.tile { padding: 6px; box-shadow: none; }
+.on { background: #e3f5e9; border-color: var(--good); }
+.cards { display: flex; flex-wrap: wrap; gap: 8px; min-height: 56px; align-items: center; }
+.cardbtn { padding: 6px 14px; background: #fff3e2; border-color: #e8c48f; }
+.cardbtn.sel { background: var(--accent); border-color: #b9620f; color: #fff; }
+.place.empty { border-style: dashed; border-color: #b7a98d; background: #fffdf8; box-shadow: none; color: var(--muted); }
+.place.empty:not([disabled]) { border-color: var(--accent); background: #fff3e2; }
+.place.full { border-color: var(--primary); background: #e8f6f6; }
+.scene { position: relative; width: 100%; }
+.scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.spot { position: absolute; transform: translate(-50%, -50%); text-align: center; }
+.picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.strip { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.strip li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: center; font-size: 22px; }
+.strip .btn { width: 100%; padding: 4px 8px; }
+.strip .em, .cardbtn .em, .bin .em { font-size: 28px; }
+.bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.bin { border: 2px solid var(--line); border-top-width: 8px; border-radius: 12px; padding: 8px; background: #fffdf8; display: grid; gap: 6px; align-content: start; min-height: 120px; }
+.bin .btn { width: 100%; padding: 4px 6px; }
+.bin .place.empty { color: var(--ink); }
+.bin .place.empty small { background: rgba(255, 253, 248, .9); border-radius: 6px; padding: 1px 4px; }

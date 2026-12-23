@@ -7,6 +7,7 @@
   const LANDS = [
     { id: 'mathMarket', zone: 'math', emoji: '🛒', path: 'games/math-market/index.html', curriculum: 'th-p4-math', prefix: '' },
     { id: 'englishVillage', zone: 'english', emoji: '🗣️', path: 'games/english-village/index.html', curriculum: 'th-p4-english', prefix: 'ev' },
+    { id: 'scienceLab', zone: 'science', emoji: '🔬', path: 'games/science-lab/index.html', curriculum: 'th-p4-science', prefix: 'sl' },
   ];
   const params = new URLSearchParams(location.search);
   if (LANDS.some((l) => l.id === params.get('zone'))) store.setSettings({ zone: params.get('zone') });
@@ -73,8 +74,7 @@
         h('div', { class: 'zones' },
           LANDS.map((l) => h('button', { class: 'panel zone open' + (l === land ? ' sel' : ''), type: 'button', 'data-zone': l.id, 'aria-pressed': String(l === land),
             on: { click: () => { store.setSettings({ zone: l.id }); choose(l.id); branch = null; topic = 'mixed'; render(); } } },
-          h('span', { class: 'em' }, l.emoji), h('b', { class: 'zname' }, t('zone.' + l.zone)), h('span', { class: 'small' }, t(`zone.${l.zone}.desc`)))),
-          h('div', { class: 'panel zone locked' }, h('span', { class: 'em' }, '🔬'), h('b', { class: 'zname' }, t('zone.science')), h('span', { class: 'small' }, '🔒 ' + t('zone.soon'))))),
+          h('span', { class: 'em' }, l.emoji), h('b', { class: 'zname' }, t('zone.' + l.zone)), h('span', { class: 'small' }, t(`zone.${l.zone}.desc`)))))),
 
       h('section', { class: 'panel' },
         h('h2', { style: 'margin-top:0' }, land.emoji + ' ' + t('zone.' + land.zone) + ' · ' + g('hub.branches')),

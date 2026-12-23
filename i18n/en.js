@@ -18,7 +18,6 @@
     'zone.math': 'Math Market',
     'zone.science': 'Science Lab',
     'zone.english': 'English Village',
-    'zone.soon': 'Coming soon',
     'hub.branches': 'Choose a branch to work at',
     'branch.1': 'Village Shop', 'branch.1.desc': 'Numbers up to 2 digits, the screen shows totals',
     'branch.2': 'Fresh Market', 'branch.2.desc': '3-digit numbers, work totals out yourself',
@@ -43,6 +42,14 @@
     'skill.checkout': 'Ring up and give change', 'skill.tray': 'Packing (division with remainder)', 'skill.tag': 'Unit price tags (division)', 'skill.scale': 'Weighing (decimals)',
     'skill.line': '{tasks} tasks · {pct}% right first time',
     'mission.done': 'Done',
+
+    // cards, places and groups (platform/answers-view.js)
+    'ans.cards': "Cards to place",
+    'ans.cardsDone': "All placed",
+    'ans.pickCard': "Tap a card, then tap a place. Tap a filled place to take the card back",
+    'ans.pickPlace': "Now tap the place for this card",
+    'bad.match-wrong': "{n} in the wrong place. Read it again",
+    'bad.match-left': "So far so good, but {n} still missing",
 
     'game.home': '🏰 Kingdom',
     'game.task': 'Task {i}/{n}',

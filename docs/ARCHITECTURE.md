@@ -30,6 +30,7 @@ index.html                      Kingdom hub (zones, branches, lessons, missions,
 platform/                       Subject-agnostic engine. Never mentions maths, science or English.
   kernel.js                     Seeded rules runner, window.__GA__ contract
   day.js                        Rules of a work day: job queue, hints, tries, stars, XP (pure)
+  answers.js, answers-view.js, answers.css  Shared ways of answering: cards in places, cards in groups, on/off choices
   day-view.js, day.css          Screen shell of a work day: top bar, feedback, end screen, keyboard, saving
   progress.js                   Profile, XP → level, missions, rewards, per-skill stats, localStorage
   i18n.js                       t(key, vars), Thai default + English, shared number formats
@@ -38,6 +39,7 @@ platform/                       Subject-agnostic engine. Never mentions maths, s
 curriculum/
   th-p4-math.js                 Indicator codes (ค1.1 ป.4/…) + limits (max digits, decimal ops allowed)
   th-p4-english.js              Indicator codes (ต1.1 ป.4/…), DLTV lesson list, vocabulary limit
+  th-p4-science.js              Indicator codes (ว1.2 ป.4/…), IPST lesson list
 content/<game>/                 DATA ONLY: items, prices, branches (difficulty), missions, rewards, English lines
 games/<game>/
   rules.js                      What the game's stations share, on top of platform/day.js
@@ -45,7 +47,7 @@ games/<game>/
   views/<kind>.js               How one station is drawn
   main.js, index.html, style.css Start-up, on top of platform/day-view.js
   ga.json, design/knowledge.json Game-Anything manifest + rule sources
-i18n/th.js, i18n/en.js          Shared and maths UI words; english-village.<lang>.js for English Village
+i18n/th.js, i18n/en.js          Shared and maths UI words; english-village.<lang>.js and science-lab.<lang>.js for the other games
 tests/                          Rules, curriculum guard rails, progress, browser smoke test
 ```
 
@@ -145,10 +147,49 @@ Not covered: speaking and reading aloud (the game cannot judge pronunciation), f
 Food Group, Sports Day). Vocabulary for u5-04, u5-05 and u5-12 comes from the DLTV worksheets. The indicator wording was compared with a published school
 curriculum document and lesson titles with dltv.ac.th (2026-12-22). No English textbook has been checked, so `verified` stays `false`.
 
-Adding Science: a new `content/<game>/` + `games/<game>/` pair, `curriculum/th-p4-science.js`, and one entry in `LANDS` in
-`platform/hub.js`. The day engine, screen shell, progress, i18n and sound are reused.
+## 6. Science Lab (v0.6)
 
-## 6. Maths content review against textbooks
+The student helps in a lab for a day. The nine lessons are the nine chapters of the two IPST Prathom 4 science books; "all topics" mixes them.
+All 16 science indicators (2560 revision) and every IPST lesson title have at least one station; a test checks this.
+
+| Station | Player action | Lesson | Indicators |
+| --- | --- | --- | --- |
+| measure | Pick the tool, then read its scale | s1 | ว2.1-ป4/4 |
+| fair | Change set B until only one thing differs, say what to measure, conclude from the result | s1 | ว2.1-ป4/2 |
+| notes | Sort notes into observation, inference, prediction | s1 | ว2.1-ป4/2 |
+| living | Classify: plant / animal / neither, flowering or not, backbone or not | s2 | ว1.3-ป4/1, 4/2, 4/3 |
+| mystery | Scan a few features, name the group, find two more members | s2 | ว1.3-ป4/4 |
+| plant | Label a plant or a flower, match parts and jobs, order a process | s3 | ว1.2-ป4/1 |
+| leaf | Drop iodine, find starch | s3 | ว1.2-ป4/1 |
+| weigh | Read a spring scale, load it to a weight, work out a weight from a mass | s4 | ว2.2-ป4/2 |
+| fall | Turn arrows the way things fall around the Earth | s4 | ว2.2-ป4/1 |
+| cart | Order loaded carts by how easy they are to start or stop | s4 | ว2.2-ป4/3 |
+| light | Hold things in front of a candle, choose a sheet for a job | s5 | ว2.3-ป4/1 |
+| bench | Test heat, electricity and elasticity; order hardness from scratch marks | s6 | ว2.1-ป4/1, 4/2 |
+| product | Choose a material for each part of a product | s6 | ว2.1-ป4/1 |
+| matter | Sort by state, tick a table of properties | s7 | ว2.1-ป4/3 |
+| pour | Pour a liquid, sink a stone, fill a flask with air | s7 | ว2.1-ป4/3, 4/4 |
+| moon | Show, predict or order Moon shapes; place the Moon in a model | s8 | ว3.1-ป4/2 |
+| sky | Put times on the Moon's path | s8 | ว3.1-ป4/1 |
+| planets | Order planets by distance or year, race one against the Earth | s9 | ว3.1-ป4/3 |
+| space | Sort the members of the solar system | s9 | ว3.1-ป4/3 |
+
+Areas: Science classroom (every card can be tested) → Laboratory (level 3, few tests, more jobs) → Research station (level 5, examples
+students often get wrong such as bat, shark, fog or pencil lead, and jobs with more steps). `rules.js` adds four ways of answering:
+`order`, `lab` (sorting with a machine that can test a limited number of cards), `dial` and `one`. Each finished job shows one English science word.
+
+Checked by `tests/science.test.mjs` (53,700 jobs): one answer per job, one material per product part, scratch marks that give one order,
+readings that fall on a mark, no empty group, Moon and sky patterns, both languages complete.
+
+Sources (2026-12-23): lesson titles from proj14.ipst.ac.th; parts of the IPST teacher guides that could be read online (classifying, leaves and
+flowers, spring scale, light, hardness, heat conduction, solids, the Moon's misconceptions); planet years from NASA Space Place. The indicator wording
+was compared only in paraphrase, and the guide pages on elasticity, electricity, Moon phases and the solar system could not be read, so
+`verified` stays `false`. Simplifications are listed in `games/science-lab/design/knowledge.json`.
+
+Not covered: hands-on investigations, classroom discussion (ว2.1 ป.4/2 is practised only as reasoning from results), weighing gases,
+the level surface of liquids, and computing science (ว4.2), which has its own IPST book.
+
+## 7. Maths content review against textbooks
 
 Checked on 2026-12-21 against the IPST (สสวท.) Prathom 4 Math lesson lists (proj14.ipst.ac.th, Book 1 and
 Book 2). Those pages list lesson titles and videos, not the book text, so the check covers topics, order and
@@ -174,13 +215,13 @@ Still open: how the book writes a remainder (the game shows `150 ÷ 12 = 12 เ�
 short division and 3-digit divisors (#29, #33-34), which the game leaves out to stay within the indicator's 2-digit limit.
 `verified` stays `false` until a teacher checks the book pages.
 
-## 7. Running and testing
+## 8. Running and testing
 
 - Play: open `index.html` from any static server (or the published link). No build step.
 - `npm test`: generates 15,540 jobs across all branches and lessons and checks the limits; plays perfect
   days (must win with full stars), three wrong tries on every station (must show the working) and random
   days (must always end); checks textbook ids, Thai/English number words, missions and levels.
-- `npm test` also runs the English Village checks (48,300 jobs, see section 5).
-- `tests/browser.smoke.mjs`: plays every lesson of both games on every branch through the real buttons at phone, tablet
+- `npm test` also runs the English Village checks (48,300 jobs, section 5) and the Science Lab checks (53,700 jobs, section 6).
+- `tests/browser.smoke.mjs`: plays every lesson of all three games on every branch through the real buttons at phone, tablet
   and PC sizes (with a hint and a wrong try on each job) and fails on page errors, untranslated text and
   sideways scrolling.
