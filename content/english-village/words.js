@@ -20,9 +20,12 @@
     u5: [['rain', 'ฝน', '🌧️'], ['cloud', 'เมฆ', '☁️'], ['sunny', 'แดดจ้า', '☀️'], ['tiger', 'เสือ', '🐅'], ['snake', 'งู', '🐍'], ['shoes', 'รองเท้า', '👟'],
       ['rabbit', 'กระต่าย', '🐇'], ['monkey', 'ลิง', '🐒'], ['jacket', 'แจ็กเก็ต', '🧥'], ['penguin', 'เพนกวิน', '🐧'], ['giraffe', 'ยีราฟ', '🦒'],
       ['umbrella', 'ร่ม', '☂️'], ['elephant', 'ช้าง', '🐘'], ['crocodile', 'จระเข้', '🐊'], ['butterfly', 'ผีเสื้อ', '🦋'], ['dolphin', 'โลมา', '🐬']],
+    u5b: [['can', 'กระป๋อง', '🥫'], ['bin', 'ถังขยะ', '🗑️'], ['paper', 'กระดาษ', '📄'], ['plant', 'ต้นไม้ / พืช', '🌱'], ['mint', 'สะระแหน่', '🌿'],
+      ['basket', 'ตะกร้า', '🧺'], ['garlic', 'กระเทียม', '🧄'], ['bottle', 'ขวด', '🧴'], ['recycle', 'รีไซเคิล', '♻️'], ['rubbish', 'ขยะ', '🗑️'],
+      ['handmade', 'ทำด้วยมือ', '🖐️'], ['newspaper', 'หนังสือพิมพ์', '📰']],
     u6: [['cake', 'เค้ก', '🎂'], ['star', 'ดาว', '⭐'], ['card', 'การ์ด', '💌'], ['party', 'งานเลี้ยง', '🥳'], ['heart', 'หัวใจ', '❤️'],
       ['candle', 'เทียน', '🕯️'], ['balloon', 'ลูกโป่ง', '🎈'], ['present', 'ของขวัญ', '🎁'], ['lantern', 'โคมไฟ', '🏮'], ['pumpkin', 'ฟักทอง', '🎃'],
-      ['birthday', 'วันเกิด', '🎂'], ['fireworks', 'ดอกไม้ไฟ', '🎆'], ['chocolate', 'ช็อกโกแลต', '🍫'], ['festival', 'เทศกาล', '🎉']],
+      ['birthday', 'วันเกิด', '🎂'], ['fireworks', 'ดอกไม้ไฟ', '🎆'], ['chocolate', 'ช็อกโกแลต', '🍫'], ['festival', 'เทศกาล', '🎉'], ['temple', 'วัด', '🛕'], ['volunteer', 'จิตอาสา', '🤝']],
   };
 
   C.names = { f: ['Anna', 'Lily', 'Kate', 'Sue', 'Mali', 'Nida', 'Rose'], m: ['Tom', 'Ben', 'Jack', 'Sam', 'Peter', 'Krit', 'Chai'] };
@@ -166,7 +169,8 @@
   C.months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   C.monthsTh = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
   C.monthDays = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  // date = [month, day]; null when the date moves every year (Easter, Loy Krathong).
+  // date = [month, day]; null when the date moves every year (Easter, Loy Krathong);
+  // fact replaces the date sentence. quiet = a religious or royal day: the other things in the box are plain ones (C.quietOffer).
   C.festivals = {
     newyear: { en: "New Year's Day", th: 'วันขึ้นปีใหม่', date: [1, 1], items: ['fireworks', 'card', 'present', 'cake'] },
     valentine: { en: "Valentine's Day", th: 'วันวาเลนไทน์', date: [2, 14], items: ['rose', 'chocolate', 'card', 'heart'] },
@@ -176,6 +180,12 @@
     loykrathong: { en: 'Loy Krathong', th: 'วันลอยกระทง', date: null, items: ['krathong', 'candle', 'lantern'] },
     easter: { en: 'Easter Day', th: 'วันอีสเตอร์', date: null, items: ['easteregg', 'bunny', 'chocolate', 'basket'] },
   };
+  Object.assign(C.festivals, {
+    visakha: { en: 'Visakha Bucha Day', th: 'วันวิสาขบูชา', date: null, quiet: true, fact: 'Visakha Bucha Day is an important day for Buddhists.', items: ['candle', 'flower', 'monkfood'] },
+    king: { en: "The King's Birthday", th: 'วันเฉลิมพระชนมพรรษา', date: [7, 28], quiet: true, items: ['flag', 'flower', 'candle'] },
+    children: { en: "Children's Day", th: 'วันเด็กแห่งชาติ', date: null, fact: "Children's Day is on the second Saturday of January.", items: ['balloon', 'icecream', 'toy', 'present'] },
+  });
+  C.quietOffer = ['basket', 'bucket', 'card', 'present', 'balloon', 'cake', 'bell', 'heart'];
   C.birthdayItems = ['cake', 'balloon', 'candle', 'present', 'card', 'icecream'];
   // en is a complete noun phrase; clue describes the thing without naming it.
   C.party = {
@@ -203,5 +213,9 @@
     basket: { en: 'a basket', th: 'ตะกร้า', emoji: '🧺', clue: 'You carry things in it.' },
     balloon: { en: 'a balloon', th: 'ลูกโป่ง', emoji: '🎈', clue: 'It is full of air and it can fly away.' },
     icecream: { en: 'an ice cream', th: 'ไอศกรีม', emoji: '🍨', clue: 'It is cold and sweet.' },
+    toy: { en: 'a toy car', th: 'รถของเล่น', emoji: '🚗', clue: 'It is small, and children play with it.' },
+    // quiet things are never spare things for other days
+    flag: { en: 'a Thai flag', th: 'ธงชาติไทย', emoji: '🇹🇭', quiet: true, clue: 'It is red, white and blue.' },
+    monkfood: { en: 'some food for the monks', th: 'อาหารสำหรับพระสงฆ์', emoji: '🍱', quiet: true, clue: 'We give it to the monks in the morning.' },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

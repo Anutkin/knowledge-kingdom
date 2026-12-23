@@ -14,11 +14,11 @@
       const own = birthday ? C.birthdayItems : C.festivals[fest].items;
       const want = lib.some(t, own, cfg.items);
       // no other thing that also belongs to this day, so the box has one right answer
-      const offer = t.shuffle(want.concat(lib.some(t, Object.keys(C.party).filter((p) => !own.includes(p)), cfg.offer - want.length)));
+      const offer = t.shuffle(want.concat(lib.some(t, (fest && C.festivals[fest].quiet ? C.quietOffer : Object.keys(C.party).filter((p) => !C.party[p].quiet)).filter((p) => !own.includes(p)), cfg.offer - want.length)));
       const when = date && `the ${cfg.ordinal ? C.say.ordinal(date[1]) : C.say.ordinalShort(date[1])} of ${C.months[date[0] - 1]}`;
       const lines = [];
       if (birthday) lines.push(`Hi, I'm ${name}. My birthday is on ${when}.`, 'Please come to my party!');
-      else lines.push(date ? `${C.festivals[fest].en} is on ${when}.` : `Let's get ready for ${C.festivals[fest].en}!`);
+      else lines.push(date ? `${C.festivals[fest].en} is on ${when}.` : C.festivals[fest].fact || `Let's get ready for ${C.festivals[fest].en}!`);
       const hidden = want.slice(0, cfg.clues), named = want.slice(cfg.clues);
       lines.push(`We need ${C.say.list(named.map((p) => C.party[p].en))}.`);
       hidden.forEach((p) => lines.push(`We need one more thing. ${C.party[p].clue}`));

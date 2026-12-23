@@ -25,6 +25,16 @@ for (const x of C.talks) {
   for (const a of x.alt || []) assert.equal(split(a), split(x.say), 'other word order uses the same words: ' + a);
   if (x.b === 3) assert.ok(x.extra && !x.say.toLowerCase().split(' ').includes(x.extra), 'spare word is really spare: ' + x.say);
 }
+for (const x of C.stories) {
+  const split = (s) => s.replace(/[.!?]$/, '').toLowerCase().split(' ').sort().join(' ');
+  for (const a of x.alt || []) assert.equal(split(a), split(x.say), 'other word order uses the same words: ' + a);
+  if (x.b.includes(3)) assert.ok(x.extra && !x.say.toLowerCase().split(' ').includes(x.extra), 'spare word is really spare: ' + x.say);
+  assert.ok(!/,/.test(x.say), 'no commas on tiles');
+  assert.equal(new Set(x.scenes.map((s) => s[0])).size, x.scenes.length, 'pictures differ: ' + x.title);
+  assert.equal(new Set(x.scenes.map((s) => s[1])).size, x.scenes.length, 'captions differ: ' + x.title);
+}
+for (const u of Object.keys(C.spelling)) for (const b of [1, 2, 3]) assert.ok(C.stories.some((x) => x.u === u && x.b.includes(b)), `a story for ${u} area ${b}`);
+for (const [k, f] of Object.entries(C.festivals)) f.items.forEach((p) => assert.ok(C.party[p], `${k}: ${p}`));
 for (const [u, list] of Object.entries(C.spelling)) for (const b of [1, 2, 3]) {
   const [lo, hi] = C.branches[b].spell.len;
   assert.ok(list.filter(([w]) => w.length >= lo && w.length <= hi).length >= 2, `two spelling words for ${u} area ${b}`);
@@ -37,7 +47,7 @@ assert.equal(C.titles.th.length, C.levels.length);
 assert.equal(C.titles.en.length, C.levels.length);
 // Both UI languages have the same English Village strings, with the same {placeholders}.
 for (const [k, th] of Object.entries(KK.strings.th)) {
-  if (!/^(ev|talk|spell|family|room|walk|day|cafe|clinic|club|dress|zoo|festival)\.|\.(u\d|talk|spell|family|room|walk|day|cafe|clinic|club|dress|zoo|festival)/.test(k)) continue;
+  if (!/^(ev|talk|spell|family|room|walk|day|cafe|clinic|club|dress|zoo|festival|story|craft|herb|recycle)\.|\.(u\d|stories|talk|spell|family|room|walk|day|cafe|clinic|club|dress|zoo|festival|story|craft|herb|recycle)/.test(k)) continue;
   const en = KK.strings.en[k];
   assert.ok(en !== undefined, 'English string for ' + k);
   for (const v of en.match(/\{\w+\}/g) || []) assert.ok(th.includes(v), `${k} uses ${v} in both languages`);
@@ -54,7 +64,8 @@ assert.equal(say.time(18 * 60 + 45, true), 'six forty-five p.m.');
 function inspect(T, branch) {
   jobs++;
   seen[T.kind + branch] = (seen[T.kind + branch] || 0) + 1;
-  const text = T.lines.concat(T.doctor || [], T.kind === 'talk' ? [C.talks[T.talk].say] : []).join(' ');
+  const text = T.lines.concat(T.doctor || [], T.kind === 'talk' ? [C.talks[T.talk].say] : [], T.kind === 'story' ? [C.stories[T.story].title + '.', C.stories[T.story].ask, C.stories[T.story].say] : [],
+    T.mode === 'three' ? T.items.map((x) => C.greenActs[x].en) : []).join(' ');
   assert.ok(!/undefined|null|\{|NaN|\ba [aeio]|\.\.|\s\s/.test(text), 'clean English: ' + text);
   for (const s of text.split(/[.!?]\s/)) assert.ok(s.split(' ').length <= L.maxSentenceWords, 'short sentence: ' + s);
   for (const w of text.toLowerCase().match(/[a-z][a-z'-]*/g) || []) vocabulary.add(w);
@@ -110,8 +121,30 @@ function inspect(T, branch) {
     case 'clinic': assert.ok(T.yes.every((a) => !T.no.includes(a)) && T.sick.length); break;
     case 'dress': assert.ok(!/wearing[^.]*umbrella/.test(text), 'umbrellas are carried'); assert.equal(new Set(Object.keys(T.want).map((w) => C.clothes[w].on)).size, Object.keys(T.want).length, 'one thing per body part'); break;
     case 'festival':
+      if (T.fest && C.festivals[T.fest].quiet) assert.ok(T.offer.every((p) => C.festivals[T.fest].items.includes(p) || C.quietOffer.includes(p)), 'plain things only');
+      else assert.ok(!T.offer.some((p) => C.party[p].quiet), 'religious and royal things stay with their day');
       if (T.date) assert.ok(T.date[1] <= C.monthDays[T.date[0] - 1]);
       assert.ok(T.want.every((p) => T.offer.includes(p)) && new Set(T.offer).size === T.offer.length);
+      break;
+    case 'story':
+      assert.deepEqual(plain(T.want.map((c) => T.cards[c])), plain(T.cards.map((_, i) => i)), 'pictures in story order');
+      break;
+    case 'craft': // work out each product from its own sentence
+      for (const c of T.items) {
+        const about = T.lines.find((l) => l.toLowerCase().includes('the ' + C.crafts[c].en));
+        const hand = /with her hands/.test(about) || (/ handmade/.test(about) !== /isn't/.test(about) && !/^A machine/.test(about));
+        assert.equal(hand ? 'hand' : 'machine', T.want[c], about);
+      }
+      assert.equal(new Set(Object.values(T.want)).size, 2, 'both tables are used');
+      break;
+    case 'herb':
+      assert.ok(T.want.every((x) => T.offer.includes(x)) && new Set(T.offer).size === T.offer.length && T.want.length < T.offer.length);
+      for (const x of T.offer) if (T.lines.includes(`I don't need ${C.herbs[x].en}.`)) assert.ok(!T.want.includes(x));
+      break;
+    case 'recycle':
+      assert.equal(new Set(Object.values(T.want)).size, T.bins.length, 'no empty bin');
+      for (const x of T.items) assert.equal(T.want[x], T.mode === 'three' ? C.greenActs[x].r : C.rubbish[x].bin);
+      if (T.mode === 'bins') for (const x of T.items) assert.ok(T.lines.some((l) => l.includes('the ' + C.rubbish[x].en) && l.endsWith(`in the ${T.want[x]} bin.`)), T.lines.join(' '));
       break;
     case 'cafe': assert.ok(Object.values(T.want).every((n) => n >= 1 && n <= 6)); break;
   }
@@ -134,8 +167,9 @@ for (const branch of [1, 2, 3]) for (let seed = 1; seed <= 300; seed++) for (con
   S.tasks.forEach((T) => {
     inspect(T, branch);
     if (topic !== 'mixed' && T.kind === 'talk') assert.equal(C.talks[T.talk].u, topic);
+    if (!['mixed', 'stories'].includes(topic) && T.kind === 'story') assert.equal(C.stories[T.story].u, topic);
   });
-  const said = S.tasks.filter((T) => T.kind === 'talk' || T.kind === 'spell').map((T) => T.kind + (T.talk ?? T.unit + T.index));
+  const said = S.tasks.filter((T) => T.kind === 'talk' || T.kind === 'spell' || T.kind === 'story').map((T) => T.kind + (T.talk ?? T.story ?? T.unit + T.index));
   assert.equal(new Set(said).size, said.length, 'no sentence or word twice in a day');
   playPerfect(`b${branch} s${seed} ${topic}`);
 }
