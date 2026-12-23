@@ -104,7 +104,7 @@ fraction denominators where one is a multiple of the other, bar values exact on 
 - Saved in `localStorage` key `knowledge-kingdom.v1`. An unfinished day is saved after every action and
   can be continued after a refresh. The teacher panel exports the profile as JSON or erases it.
 
-## 5. English Village (v0.4)
+## 5. English Village (v0.5)
 
 The student helps an English-speaking village for a day. Every job is an action that shows whether the English
 was understood. Lessons follow the six units of the national DLTV course (อ14101); "all topics" mixes them.
@@ -122,19 +122,27 @@ was understood. Lessons follow the six units of the national DLTV course (อ141
 | 🎨 Clubs | Put friends in clubs from clues | likes, doesn't like, enjoys | 4 |
 | 👕 Weather & clothes | Dress a friend | weather, clothes, colours | 5 |
 | 🦁 Zoo | Feed every animal that fits | can / can't, have, eat | 5 |
-| 🎉 Festival | Set the date, pack the box | ordinals, months, festivals | 6 |
+| 🎉 Festival | Set the date, pack the box | ordinals, months, festivals, Visakha Bucha, the King's Birthday, Children's Day | 6 |
+| 📖 Story corner | Put the pictures of a short story in order, then build the answer to a question | reading, past tense, sequence words, years | 1-6 |
+| 🧺 Craft shop | Put products on the handmade or machine-made table | materials, handicrafts | 5 |
+| 🌿 Herb garden | Pick the herbs the cook needs | Thai herbs, need / don't need, describing | 5 |
+| ♻️ Recycling centre | Put rubbish in the right bin; sort ideas into Reduce, Reuse, Recycle | rubbish, colours, instructions | 5 |
+
+Unit 5 is two lessons in the hub: weather, clothes and animals (`u5`), and crafts, herbs and recycling (`u5b`). "Story Time" (`stories`)
+is a day of 4 stories. The 15 stories live in `content/english-village/stories.js`. Story text is never hidden.
+Religious and royal days use only plain spare things in the box (`quiet` in `words.js`), and "Our King" states facts and years only.
 
 Areas: Village Gate (short sentences, Thai labels) → Village Square (level 3, no labels, about a quarter of the
 jobs outside the reception desk and sign workshop are listening jobs) → World Harbour (level 5, several sentences, clues, about half are listening jobs).
 A listening job hides the text and speaks it with the browser's English voice. A hint shows the text and a word list.
-If the device has no English voice the text is always shown. Three ways of answering (match, tiles, picks) live in
+If the device has no English voice the text is always shown. Four ways of answering (match, tiles, picks, sort) live in
 `games/english-village/rules.js` and are shared by the stations.
 
 Checked by `tests/english.test.mjs`: one clear answer per job, directions that lead to the target, club clues with one
-solution, no unclear animal facts, at most 700 different words (567 now; the curriculum expects about 550-700).
+solution, no unclear animal facts, at most 700 different words (700 now, so new words need old ones taken out; the curriculum expects about 550-700).
 
-Not covered: speaking and reading aloud (the game cannot judge pronunciation), free writing, longer stories, and some
-DLTV lessons (handicrafts, herbs, recycling, Visakha Bucha, Our King). The indicator wording was compared with a published school
+Not covered: speaking and reading aloud (the game cannot judge pronunciation), free writing, and some DLTV lessons (such as My Idol, Plants,
+Food Group, Sports Day). Vocabulary for u5-04, u5-05 and u5-12 comes from the DLTV worksheets. The indicator wording was compared with a published school
 curriculum document and lesson titles with dltv.ac.th (2026-12-22). No English textbook has been checked, so `verified` stays `false`.
 
 Adding Science: a new `content/<game>/` + `games/<game>/` pair, `curriculum/th-p4-science.js`, and one entry in `LANDS` in
@@ -172,7 +180,7 @@ short division and 3-digit divisors (#29, #33-34), which the game leaves out to 
 - `npm test`: generates 15,540 jobs across all branches and lessons and checks the limits; plays perfect
   days (must win with full stars), three wrong tries on every station (must show the working) and random
   days (must always end); checks textbook ids, Thai/English number words, missions and levels.
-- `npm test` also runs the English Village checks (39,300 jobs, see section 5).
+- `npm test` also runs the English Village checks (48,300 jobs, see section 5).
 - `tests/browser.smoke.mjs`: plays every lesson of both games on every branch through the real buttons at phone, tablet
   and PC sizes (with a hint and a wrong try on each job) and fails on page errors, untranslated text and
   sideways scrolling.

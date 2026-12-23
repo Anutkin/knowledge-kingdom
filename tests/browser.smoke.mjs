@@ -1,5 +1,5 @@
 // Browser smoke test: plays every lesson of both games on every branch through the real UI at phone, tablet and PC sizes.
-// GAMES=english (or math) plays one game only; SIZES=phone plays one size only.
+// GAMES=english (or math) plays one game only; SIZES=phone plays one size only; LANGS=th plays one UI language only.
 // On each job it first presses Hint and one wrong Check, then plays the station's own solver by clicking.
 // It fails on page errors, untranslated keys, unfilled {placeholders} and sideways scrolling, and saves screenshots.
 // Needs Playwright and a local server on :8765 (python3 -m http.server 8765). Run from the project root.
@@ -12,7 +12,7 @@ const OUT = process.env.SHOTS || '.shots';
 mkdirSync(OUT, { recursive: true });
 const BASE = 'http://localhost:8765/';
 const errors = [];
-const KEY = /\b(?:station|topic|skill|hint|bad|ok|done|reveal|ev|dir|walk|talk|spell|family|room|day|cafe|clinic|club|dress|zoo|festival|zone|bank|bakery|clock|angle|floor|chart|kind|kindRange|unit|game|end|hub|tray|tag|scale|checkout)\.[a-zA-Z][\w-]*/;
+const KEY = /\b(?:station|topic|skill|hint|bad|ok|done|reveal|ev|dir|walk|talk|spell|family|room|day|cafe|clinic|club|dress|zoo|festival|story|craft|herb|recycle|zone|bank|bakery|clock|angle|floor|chart|kind|kindRange|unit|game|end|hub|tray|tag|scale|checkout)\.[a-zA-Z][\w-]*/;
 const sizes = { phone: { width: 390, height: 844, isMobile: true, hasTouch: true }, tablet: { width: 820, height: 1180, hasTouch: true }, pc: { width: 1366, height: 800 } };
 const games = {
   math: { path: 'games/math-market/index.html', content: 'mathMarket', rules: 'makeMathMarketRules' },
@@ -41,7 +41,7 @@ for (const name of only) {
   }
   for (const game of playing) {
     const topics = await page.evaluate((c) => KK.content[c].topics.map((x) => x.id), game.content);
-    for (const lang of ['th', 'en']) for (const topic of topics) for (const branch of [1, 2, 3]) {
+    for (const lang of (process.env.LANGS || 'th,en').split(',')) for (const topic of topics) for (const branch of [1, 2, 3]) {
       if (lang === 'en' && name !== 'phone') continue; // English UI once, at the tightest size
       await page.goto(`${BASE}${game.path}?branch=${branch}&topic=${topic}&seed=${branch * 7 + 3}${lang === 'en' ? '&lang=en' : ''}`);
       for (let guard = 0; guard < 300; guard++) {

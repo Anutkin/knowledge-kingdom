@@ -3,7 +3,7 @@
 Browser learning games for Thai Prathom 4 (ป.4). Two games so far:
 
 - **ตลาดคณิตหรรษา (Math Market)**: a supermarket simulation covering the Prathom 4 maths topics in the IPST books.
-- **หมู่บ้านภาษาอังกฤษ (English Village)**: a village-helper game covering the six units of the DLTV Prathom 4 English course.
+- **หมู่บ้านภาษาอังกฤษ (English Village)**: a village-helper game covering the six units of the DLTV Prathom 4 English course, with 15 short reading stories.
 
 - Open `index.html` (via any static web server) → pick a land, an area and a lesson → start the work day.
 - Thai UI by default, English switch in the hub, `?lang=en` on any page.

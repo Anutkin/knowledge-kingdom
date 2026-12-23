@@ -18,7 +18,7 @@
       const topic = C.topics.find((x) => x.id === o.topic && x.stations);
       if (topic) {
         const list = topic.stations.filter((k) => S_[k] && B[k]);
-        return Array.from({ length: C.topicTasks }, (_, i) => list[i % list.length]);
+        return Array.from({ length: topic.tasks || C.topicTasks }, (_, i) => list[i % list.length]);
       }
       const pool = Object.keys(S_).filter((k) => B[k]);
       return t.shuffle(pool).slice(0, B.mix);

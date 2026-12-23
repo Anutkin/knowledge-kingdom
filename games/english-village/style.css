@@ -110,3 +110,18 @@ h4 { margin: 0 0 8px; }
   .map { gap: 8px; padding: 8px; }
   .round { width: 48px; height: 48px; }
 }
+
+/* stories, craft shop, herbs, recycling */
+.story { display: grid; gap: 6px; min-width: 0; flex: 1; }
+.story h3 { margin: 0; }
+.strip { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.strip li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: center; font-size: 22px; }
+.strip .btn { width: 100%; padding: 4px 8px; }
+.strip .em, .cardbtn .em, .bin .em { font-size: 28px; }
+.bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.bin { border: 2px solid var(--line); border-top-width: 8px; border-radius: 12px; padding: 8px; background: #fffdf8; display: grid; gap: 6px; align-content: start; min-height: 120px; }
+.bin .btn { width: 100%; padding: 4px 6px; }
+.bin .place.empty { color: var(--ink); }
+.bin .place.empty small { background: rgba(255, 253, 248, .9); border-radius: 6px; padding: 1px 4px; }
+.act { font-size: 17px; line-height: 1.25; }
+.herb { width: 60px; height: 60px; }

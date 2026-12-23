@@ -14,19 +14,25 @@
     club:     { emoji: '🎨', indicators: ['ต1.1-ป4/4', 'ต1.3-ป4/2'], textbook: ['u4-01', 'u4-02', 'u4-04'] },
     dress:    { emoji: '👕', indicators: ['ต1.1-ป4/3'], textbook: ['u5-01', 'u5-02', 'u5-03'] },
     zoo:      { emoji: '🦁', indicators: ['ต1.1-ป4/1', 'ต3.1-ป4/1'], textbook: ['u5-07', 'u5-08', 'u5-09', 'u5-10'] },
-    festival: { emoji: '🎉', indicators: ['ต1.1-ป4/3', 'ต2.1-ป4/2'], textbook: ['u6-01', 'u6-02', 'u6-06', 'u6-07', 'u6-08', 'u6-09', 'u6-11', 'u6-12'] },
+    festival: { emoji: '🎉', indicators: ['ต1.1-ป4/3', 'ต2.1-ป4/2'], textbook: ['u6-01', 'u6-02', 'u6-03', 'u6-04', 'u6-05', 'u6-06', 'u6-07', 'u6-08', 'u6-09', 'u6-11', 'u6-12'] },
+    story:    { emoji: '📖', indicators: ['ต1.1-ป4/4', 'ต2.1-ป4/2'], textbook: ['u1-09', 'u1-12', 'u2-03', 'u2-06', 'u3-05', 'u3-09', 'u4-04', 'u4-06', 'u5-10', 'u5-14', 'u6-03', 'u6-04', 'u6-05'] },
+    craft:    { emoji: '🧺', indicators: ['ต1.1-ป4/3', 'ต1.1-ป4/4'], textbook: ['u5-04'] },
+    herb:     { emoji: '🌿', indicators: ['ต1.1-ป4/1', 'ต3.1-ป4/1'], textbook: ['u5-05', 'u5-06'] },
+    recycle:  { emoji: '♻️', indicators: ['ต1.1-ป4/1', 'ต3.1-ป4/1'], textbook: ['u5-12', 'u5-13'] },
   };
   // Lessons a student or teacher can pick in the hub, in course order. `null` = a mixed day.
   C.topics = [
     { id: 'mixed', stations: null },
-    { id: 'u1', stations: ['family', 'talk', 'spell'] },
-    { id: 'u2', stations: ['room', 'walk', 'day', 'talk', 'spell', 'walk'] },
-    { id: 'u3', stations: ['cafe', 'clinic', 'talk', 'cafe', 'spell', 'clinic'] },
-    { id: 'u4', stations: ['club', 'talk', 'spell'] },
-    { id: 'u5', stations: ['dress', 'zoo', 'talk', 'dress', 'spell', 'zoo'] },
-    { id: 'u6', stations: ['festival', 'talk', 'spell'] },
+    { id: 'u1', stations: ['family', 'talk', 'spell', 'story', 'family', 'talk'] },
+    { id: 'u2', stations: ['room', 'walk', 'day', 'talk', 'spell', 'story'] },
+    { id: 'u3', stations: ['cafe', 'clinic', 'talk', 'story', 'spell', 'clinic'] },
+    { id: 'u4', stations: ['club', 'talk', 'spell', 'story', 'club', 'talk'] },
+    { id: 'u5', stations: ['dress', 'zoo', 'talk', 'story', 'spell', 'dress'] },
+    { id: 'u5b', stations: ['craft', 'herb', 'recycle', 'talk', 'spell', 'story'] }, // second half of DLTV unit 5
+    { id: 'u6', stations: ['festival', 'talk', 'festival', 'story', 'spell', 'festival'] },
+    { id: 'stories', stations: ['story'], tasks: 4 },
   ];
-  C.topicTasks = 6;        // jobs in a one-unit day
+  C.topicTasks = 6;        // jobs in a one-unit day (a lesson can set its own number with `tasks`)
   C.passShare = 0.55;      // share of all stars needed to pass a day
   // live = Thai labels under the pictures. listen = share of jobs where the English text is spoken
   // and hidden (it is always shown when the device has no English voice).
@@ -44,6 +50,7 @@
       dress: { n: 2, split: false },
       zoo: { conds: 1, animals: 6 },
       festival: { modes: ['birthday', 'day'], items: 2, offer: 6, ordinal: false, clues: 0 },
+      story: { extra: 0 }, craft: { n: 3, style: 'plain' }, herb: { need: 2, clues: 0, not: false, offer: 6 }, recycle: { modes: ['bins'], bins: 2, n: 3 },
     },
     2: {
       emoji: '🏘️', unlockLevel: 3, live: false, mix: 8, listen: 0.25,
@@ -58,6 +65,7 @@
       dress: { n: 3, split: false },
       zoo: { conds: 2, animals: 8 },
       festival: { modes: ['birthday', 'day'], items: 3, offer: 8, ordinal: true, clues: 0 },
+      story: { extra: 0 }, craft: { n: 4, style: 'made' }, herb: { need: 3, clues: 0, not: true, offer: 8 }, recycle: { modes: ['bins', 'three'], bins: 3, n: 5 },
     },
     3: {
       emoji: '⛵', unlockLevel: 5, live: false, mix: 8, listen: 0.5,
@@ -72,6 +80,7 @@
       dress: { n: 4, split: true },
       zoo: { conds: 2, animals: 10 },
       festival: { modes: ['birthday', 'day', 'day'], items: 3, offer: 9, ordinal: true, clues: 1 },
+      story: { extra: 1 }, craft: { n: 5, style: 'not' }, herb: { need: 4, clues: 1, not: true, offer: 10 }, recycle: { modes: ['rule', 'three'], bins: 4, n: 6 },
     },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

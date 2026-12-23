@@ -84,8 +84,36 @@
       "id": "E12",
       "station": "festival",
       "indicator": "ต1.1-ป4/3, ต2.1-ป4/2",
-      "statement": "Fixed dates: New Year's Day 1 Jan, Valentine's Day 14 Feb, Songkran 13 Apr, Halloween 31 Oct, Christmas 25 Dec.",
-      "boundary": "Loy Krathong and Easter move every year, so no date is asked."
+      "statement": "Fixed dates: New Year's Day 1 Jan, Valentine's Day 14 Feb, Songkran 13 Apr, Halloween 31 Oct, Christmas 25 Dec, the King's Birthday 28 Jul.",
+      "boundary": "Loy Krathong, Easter, Visakha Bucha and Children's Day move every year, so no date is asked."
+    },
+    {
+      "id": "E13",
+      "station": "story",
+      "indicator": "ต1.1-ป4/4, ต2.1-ป4/2",
+      "statement": "The pictures follow the order of the story, and the tiles make the answer to the question.",
+      "boundary": "15 stories of 4-5 sentences, written for this game (Goldilocks and the rabbit and the turtle are retold). Our King: born 1952, King from 2016, volunteer project 2017, coronation 2019."
+    },
+    {
+      "id": "E14",
+      "station": "craft",
+      "indicator": "ต1.1-ป4/3, ต1.1-ป4/4",
+      "statement": "A product goes on the table the text names: handmade or machine-made (isn't handmade = machine-made).",
+      "boundary": "Things that can be either (rings, glass vase) are decided by the text."
+    },
+    {
+      "id": "E15",
+      "station": "herb",
+      "indicator": "ต1.1-ป4/1, ต3.1-ป4/1",
+      "statement": "Pick every herb the cook needs and nothing else.",
+      "boundary": "Ten herbs from the DLTV worksheet. Recipes are not real recipes. No health claims."
+    },
+    {
+      "id": "E16",
+      "station": "recycle",
+      "indicator": "ต1.1-ป4/1, ต3.1-ป4/1",
+      "statement": "Yellow = recyclable, green = food, red = dangerous, blue = other. Reduce = use less, reuse = use again, recycle = make new things from old things.",
+      "boundary": "The four bin colours used in Thailand; some places use orange for dangerous waste."
     }
   ]
 }

@@ -1,9 +1,10 @@
 // English Village rules. Pure: no DOM, no Math.random, no clock. Reads content from KK.content.englishVillage.
 // The day itself (queue, hints, tries, stars) is platform/day.js; each station lives in stations/<kind>.js.
-// This file adds the three ways of answering that several stations share:
-//   match  - put cards into places        (family tree, classroom, daily routine, clubs)
-//   tiles  - put tiles in order           (reply sentences, spelling)
-//   picks  - switch things on and off     (zoo, clinic, party box)
+// This file adds the four ways of answering that several stations share:
+//   match  - put cards into places        (family tree, classroom, daily routine, clubs, story pictures)
+//   tiles  - put tiles in order           (reply sentences, spelling, story answers)
+//   picks  - switch things on and off     (zoo, clinic, party box, herbs)
+//   sort   - put every card in a group    (craft shop, recycling)
 // Every job keeps its English text in T.lines and its word list in T.gloss ([English, Thai] pairs).
 (function (root) {
   const KK = (root.KK = root.KK || {});
@@ -51,6 +52,12 @@
 
       // answers = every correct order of tile texts; the first one is shown when the answer is revealed.
       tiles: {
+        // "It is a ruler." -> ['it', 'is', 'a', 'ruler']. The first area keeps the capital letter as a clue.
+        split(s, keepCapital) {
+          const w = s.replace(/[.!?]$/, '').split(' ');
+          if (!keepCapital && w[0] !== 'I') w[0] = w[0][0].toLowerCase() + w[0].slice(1);
+          return w;
+        },
         start: (tiles, answers) => ({ tiles, answers, got: [] }),
         words: (T) => T.got.map((i) => T.tiles[i]),
         actions(T) {
@@ -78,6 +85,36 @@
         },
         reveal(T) { T.got = lib.tiles.order(T); return { key: 'reveal.' + T.kind }; },
         solve: (T) => (T.got.length ? ['clear'] : []).concat(lib.tiles.order(T).map((i) => 'l' + i), 'submit'),
+      },
+
+      // want[item] = the group it belongs to; put[item] = where the student put it.
+      sort: {
+        start: (items, bins, want) => ({ items, bins, want, put: {}, sel: null }),
+        actions(T) {
+          const a = T.items.map((x) => (T.put[x] ? 'x:' : 'c:') + x);
+          if (T.sel) a.push(...T.bins.map((b) => 'b:' + b));
+          if (Object.keys(T.put).length) a.push('submit');
+          return a;
+        },
+        apply(T, id) {
+          const v = id.slice(2);
+          if (id[0] === 'c') T.sel = T.sel === v ? null : v;
+          if (id[0] === 'x') delete T.put[v];
+          if (id[0] === 'b') { T.put[T.sel] = v; T.sel = null; }
+        },
+        check(T) {
+          const wrong = T.items.filter((x) => T.put[x] && T.put[x] !== T.want[x]).length;
+          if (wrong) return { ok: false, key: 'bad.match-wrong', vars: { n: wrong } };
+          const left = T.items.filter((x) => !T.put[x]).length;
+          return left ? { ok: false, key: 'bad.match-left', vars: { n: left } } : { ok: true };
+        },
+        reveal(T) { T.put = Object.assign({}, T.want); T.sel = null; return { key: 'reveal.' + T.kind }; },
+        solve(T) {
+          const out = [], todo = T.items.filter((x) => T.put[x] !== T.want[x]);
+          todo.forEach((x) => { if (T.put[x]) out.push('x:' + x); });
+          todo.forEach((x, i) => { if (i || T.sel !== x) out.push('c:' + x); out.push('b:' + T.want[x]); });
+          return out.concat('submit');
+        },
       },
 
       // on = ids that are switched on; want = ids that should be.

@@ -32,6 +32,21 @@
         h('p', { class: 'muted small' }, T.sel === null ? t('ev.pickCard') : t('ev.pickPlace')),
         submitRow());
     }
+    // Cards that go into groups (T.items, T.bins). show(item) draws a card; bin(id) gives { head, sub, label, color }.
+    function sorter(T, title, show, bin, label = () => null) {
+      const left = T.items.filter((x) => !T.put[x]);
+      return [h('div', { class: 'panel' }, h('h4', {}, title), h('div', { class: 'bins' }, T.bins.map((b) => {
+        const o = bin(b);
+        return h('div', { class: 'bin', style: o.color ? `border-color:${o.color};border-top-color:${o.color}` : null },
+          btn('b:' + b, h('span', {}, h('b', {}, o.head), o.sub ? h('small', {}, o.sub) : null), 'place empty', { 'aria-label': o.label, style: o.color ? `background:${o.color}` : null }),
+          T.items.filter((x) => T.put[x] === b).map((x) => btn('x:' + x, show(x), 'place full', { 'aria-label': label(x) })));
+      }))),
+      h('div', { class: 'panel' }, h('h4', {}, t('ev.cards')),
+        h('div', { class: 'cards' }, left.map((x) => btn('c:' + x, show(x), 'cardbtn' + (T.sel === x ? ' sel' : ''), { 'aria-label': label(x), 'aria-pressed': String(T.sel === x) })),
+          left.length ? null : h('span', { class: 'muted' }, t('ev.cardsDone'))),
+        h('p', { class: 'muted small' }, T.sel === null ? t('ev.pickCard') : t('ev.pickPlace')),
+        submitRow())];
+    }
     const place = (T, j, content2, extra = {}) => btn(T.put[j] === null ? 'p' + j : 'x' + j, content2, `place ${T.put[j] === null ? 'empty' : 'full'} ${extra.cls || ''}`, Object.assign({}, extra.attrs));
     // Tiles in a row: what is built so far, then the tiles left to use.
     function tiles(T, cls, end = '') {
@@ -41,7 +56,7 @@
         h('div', { class: 'tiles ' + cls, lang: 'en' }, T.tiles.map((w, i) => btn('l' + i, w, T.got.includes(i) ? 'used' : ''))),
         submitRow(btn('back', t('game.undo')), btn('clear', t('game.clear'))));
     }
-    return { speech, listenBtn, words, name, picture, cards, place, tiles };
+    return { speech, listenBtn, words, name, picture, cards, place, tiles, sorter };
   }
 
   const FOLK = ['👱‍♀️', '🧑‍🦰', '👨‍🦰', '👩‍🦱', '👨‍🦱', '👩', '👨', '🧑'];
@@ -58,7 +73,7 @@
       const T = S.tasks[S.i];
       if (!T) return null;
       if (T.kind === 'walk') return { ArrowUp: 'fwd', ArrowLeft: 'left', ArrowRight: 'right' }[k];
-      if (T.kind !== 'spell' && T.kind !== 'talk') return null;
+      if (T.kind !== 'spell' && T.kind !== 'talk' && T.step !== 'answer') return null;
       if (k === 'Backspace') return 'back';
       if (T.kind === 'spell' && /^[a-z]$/i.test(k)) { const i = T.tiles.findIndex((c, j) => c === k.toLowerCase() && !T.got.includes(j)); return i < 0 ? 'none' : 'l' + i; }
       return null;
