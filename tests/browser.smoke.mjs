@@ -1,5 +1,5 @@
-// Browser smoke test: plays every lesson of both games on every branch through the real UI at phone, tablet and PC sizes.
-// GAMES=english (or math) plays one game only; SIZES=phone plays one size only; LANGS=th plays one UI language only.
+// Browser smoke test: plays every lesson of all three games on every branch through the real UI at phone, tablet and PC sizes.
+// GAMES=english (or math, science) plays one game only; SIZES=phone plays one size only; LANGS=th plays one UI language only; AREAS=3 plays one area only.
 // On each job it first presses Hint and one wrong Check, then plays the station's own solver by clicking.
 // It fails on page errors, untranslated keys, unfilled {placeholders} and sideways scrolling, and saves screenshots.
 // Needs Playwright and a local server on :8765 (python3 -m http.server 8765). Run from the project root.
@@ -12,11 +12,12 @@ const OUT = process.env.SHOTS || '.shots';
 mkdirSync(OUT, { recursive: true });
 const BASE = 'http://localhost:8765/';
 const errors = [];
-const KEY = /\b(?:station|topic|skill|hint|bad|ok|done|reveal|ev|dir|walk|talk|spell|family|room|day|cafe|clinic|club|dress|zoo|festival|story|craft|herb|recycle|zone|bank|bakery|clock|angle|floor|chart|kind|kindRange|unit|game|end|hub|tray|tag|scale|checkout)\.[a-zA-Z][\w-]*/;
+const KEY = /\b(?:station|topic|skill|hint|bad|ok|done|reveal|ev|dir|walk|talk|spell|family|room|day|cafe|clinic|club|dress|zoo|festival|story|craft|herb|recycle|zone|bank|bakery|clock|angle|floor|chart|kind|kindRange|unit|game|end|hub|tray|tag|scale|checkout|sl|ans|measure|fair|notes|living|mystery|plant|leaf|weigh|fall|cart|light|bench|product|matter|pour|moon|sky|planets|space)\.[a-zA-Z][\w-]*/;
 const sizes = { phone: { width: 390, height: 844, isMobile: true, hasTouch: true }, tablet: { width: 820, height: 1180, hasTouch: true }, pc: { width: 1366, height: 800 } };
 const games = {
   math: { path: 'games/math-market/index.html', content: 'mathMarket', rules: 'makeMathMarketRules' },
   english: { path: 'games/english-village/index.html', content: 'englishVillage', rules: 'makeEnglishVillageRules' },
+  science: { path: 'games/science-lab/index.html', content: 'scienceLab', rules: 'makeScienceLabRules' },
 };
 const playing = (process.env.GAMES ? process.env.GAMES.split(',') : Object.keys(games)).map((g) => games[g]);
 const only = process.env.SIZES ? process.env.SIZES.split(',') : Object.keys(sizes);
@@ -41,7 +42,7 @@ for (const name of only) {
   }
   for (const game of playing) {
     const topics = await page.evaluate((c) => KK.content[c].topics.map((x) => x.id), game.content);
-    for (const lang of (process.env.LANGS || 'th,en').split(',')) for (const topic of topics) for (const branch of [1, 2, 3]) {
+    for (const lang of (process.env.LANGS || 'th,en').split(',')) for (const topic of topics) for (const branch of (process.env.AREAS || '1,2,3').split(',').map(Number)) {
       if (lang === 'en' && name !== 'phone') continue; // English UI once, at the tightest size
       await page.goto(`${BASE}${game.path}?branch=${branch}&topic=${topic}&seed=${branch * 7 + 3}${lang === 'en' ? '&lang=en' : ''}`);
       for (let guard = 0; guard < 300; guard++) {
@@ -62,8 +63,8 @@ for (const name of only) {
         if (!shot.has(k) && (name === 'phone' || branch === 3)) { shot.add(k); await page.screenshot({ path: `${OUT}/${k}.png`, fullPage: true }); }
         await scan(where);
         const before = await page.evaluate(() => __GA__.state().i);
-        // English jobs need something on the table before Check works: use the first enabled control
-        if (game === games.english && !(await page.$('[data-action="submit"]:not([disabled])'))) {
+        // English and science jobs need something on the table before Check works: use the first enabled control
+        if (game !== games.math && !(await page.$('[data-action="submit"]:not([disabled])'))) {
           for (let k2 = 0; k2 < 2; k2++) { const b = await page.$('.stage .place.empty:not([disabled]), .stage [data-action]:not([disabled]):not([data-action="submit"])'); if (b) await b.click(); }
         }
         if (await page.$('[data-action="submit"]:not([disabled])')) {
@@ -77,6 +78,8 @@ for (const name of only) {
           const b = await page.$(`[data-action="${id}"]:not([disabled])`);
           if (!b) { errors.push(`${name} ${where}: button ${id} missing or disabled (solver ${ids.join(' ')})`); break; }
           await b.click();
+          // a new step is a new screen: go round again so it is scanned and gets its own wrong try
+          if (id === 'submit' && (await page.evaluate(() => { const S = __GA__.state(); return S.phase === 'task' ? S.tasks[S.i].step || '' : null; })) !== st.step) break;
         }
       }
       await scan(`${lang} ${topic} b${branch} end`);
@@ -87,10 +90,12 @@ for (const name of only) {
   await page.goto(BASE + 'index.html');
   await scan('hub after play');
   await page.screenshot({ path: `${OUT}/hub2-${name}.png`, fullPage: true });
-  await page.click('[data-zone="englishVillage"]');
-  await scan('hub, English Village');
-  if (!/englishVillage|english-village/.test(await page.getAttribute('[data-action="play"]', 'href'))) errors.push(name + ': hub does not open English Village');
-  await page.screenshot({ path: `${OUT}/hub-english-${name}.png`, fullPage: true });
+  for (const [zone, path] of [['englishVillage', 'english-village'], ['scienceLab', 'science-lab']]) {
+    await page.click(`[data-zone="${zone}"]`);
+    await scan('hub, ' + zone);
+    if (!(await page.getAttribute('[data-action="play"]', 'href')).includes(path)) errors.push(`${name}: hub does not open ${zone}`);
+    await page.screenshot({ path: `${OUT}/hub-${path}-${name}.png`, fullPage: true });
+  }
   await ctx.close();
 }
 await browser.close();

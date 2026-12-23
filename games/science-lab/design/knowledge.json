@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "player": "Thai Prathom 4 students, aged 9-10, playing on school tablets, home phones or PCs.",
+  "goal": "Observe, test and reason from evidence about living things, matter, forces, light, the Moon and the solar system.",
+  "rules": [
+    {
+      "id": "S1",
+      "station": "measure",
+      "indicator": "ว2.1-ป4/4",
+      "statement": "Each quantity has its own tool; a reading is the mark the pointer or level is at, and a length is the difference between both ends.",
+      "boundary": "Readings always fall on a mark, so estimating between marks is not practised."
+    },
+    {
+      "id": "S2",
+      "station": "fair",
+      "indicator": "ว2.1-ป4/2",
+      "statement": "A test is fair when only the thing being tested differs; the conclusion must match the measured numbers.",
+      "boundary": "One reading per set, with realistic example numbers. Repeated trials are not shown."
+    },
+    {
+      "id": "S3",
+      "station": "notes",
+      "indicator": "ว2.1-ป4/2",
+      "statement": "An observation comes from the senses or a tool; an inference adds an explanation; a prediction uses data to say what comes next.",
+      "boundary": "Each note is worded with clear signal words."
+    },
+    {
+      "id": "S4",
+      "station": "living",
+      "indicator": "ว1.3-ป4/1, 4/2, 4/3",
+      "statement": "Plants, animals, neither; flowering or not; backbone or not.",
+      "boundary": "Mushrooms, moulds, yeast and bacteria are all \"neither\", as in the IPST guide. Pines and cycads count as non-flowering."
+    },
+    {
+      "id": "S5",
+      "station": "mystery",
+      "indicator": "ว1.3-ป4/4",
+      "statement": "Skin, breathing and young tell the five vertebrate groups apart.",
+      "boundary": "Features describe most of a group (\"mostly\"), not every species."
+    },
+    {
+      "id": "S6",
+      "station": "plant",
+      "indicator": "ว1.2-ป4/1",
+      "statement": "Roots absorb, the stem transports, leaves make food, flowers reproduce.",
+      "boundary": "A flower with all four parts is shown; some flowers lack parts."
+    },
+    {
+      "id": "S7",
+      "station": "leaf",
+      "indicator": "ว1.2-ป4/1",
+      "statement": "Iodine turns dark blue with starch; green leaf parts in the light make sugar and store starch.",
+      "boundary": "Leaves are said to be boiled and cleared with alcohol first. A leaf kept 3 days in the dark is taken to have no starch left."
+    },
+    {
+      "id": "S8",
+      "station": "weigh",
+      "indicator": "ว2.2-ป4/2",
+      "statement": "Weight is the pull of the Earth, read in newtons on a spring scale.",
+      "boundary": "100 g is rounded to 1 N (really about 0.98 N) and called \"about\"."
+    },
+    {
+      "id": "S9",
+      "station": "fall",
+      "indicator": "ว2.2-ป4/1",
+      "statement": "Things fall towards the centre of the Earth.",
+      "boundary": "People and the Earth are not to scale; air is ignored."
+    },
+    {
+      "id": "S10",
+      "station": "cart",
+      "indicator": "ว2.2-ป4/3",
+      "statement": "The larger the mass, the harder it is to start or stop.",
+      "boundary": "Equal carts, equal push, only the mass differs."
+    },
+    {
+      "id": "S11",
+      "station": "light",
+      "indicator": "ว2.3-ป4/1",
+      "statement": "Transparent: clear view. Translucent: blurred view. Opaque: no view.",
+      "boundary": "Typical thickness is assumed. Coloured cellophane is transparent and a mirror is opaque, as in the IPST guide."
+    },
+    {
+      "id": "S12",
+      "station": "bench",
+      "indicator": "ว2.1-ป4/1, 4/2",
+      "statement": "Hardness by scratching, elasticity by returning to shape, conduction of heat and electricity by melting wax and a lit bulb.",
+      "boundary": "Yes or no only; how well metals conduct is not compared."
+    },
+    {
+      "id": "S13",
+      "station": "product",
+      "indicator": "ว2.1-ป4/1",
+      "statement": "Each part of a product needs a material with the right properties.",
+      "boundary": "Cost, weight and safety standards are not considered."
+    },
+    {
+      "id": "S14",
+      "station": "matter",
+      "indicator": "ว2.1-ป4/3",
+      "statement": "All matter has mass and takes up space; solids keep shape and volume, liquids keep volume, gases keep neither.",
+      "boundary": "Powders are treated as many small solids."
+    },
+    {
+      "id": "S15",
+      "station": "pour",
+      "indicator": "ว2.1-ป4/3, 4/4",
+      "statement": "A liquid keeps its volume; a sunk object raises the water by its own volume; a gas fills its container.",
+      "boundary": "Objects sink fully and do not soak up water. The flask starts empty of air."
+    },
+    {
+      "id": "S16",
+      "station": "moon",
+      "indicator": "ว3.1-ป4/2",
+      "statement": "The shape repeats about every 30 days; it depends on where the Moon is around the Earth.",
+      "boundary": "Eight shapes, seen facing south from Thailand. Not to scale, and the tilt of the orbit is ignored."
+    },
+    {
+      "id": "S17",
+      "station": "sky",
+      "indicator": "ว3.1-ป4/1",
+      "statement": "The Moon rises in the east and sets in the west because the Earth spins.",
+      "boundary": "Rounded to 12 hours between rise and set; real times shift with date and place."
+    },
+    {
+      "id": "S18",
+      "station": "planets",
+      "indicator": "ว3.1-ป4/3",
+      "statement": "Eight planets in order; the farther from the Sun, the longer the orbital period.",
+      "boundary": "Year lengths from NASA Space Place; laps are rounded. Sizes and distances are not to scale."
+    },
+    {
+      "id": "S19",
+      "station": "space",
+      "indicator": "ว3.1-ป4/3",
+      "statement": "Star, planets, dwarf planets, moons, asteroids and comets.",
+      "boundary": "Ceres is only a dwarf planet here, although it lies in the asteroid belt."
+    }
+  ]
+}

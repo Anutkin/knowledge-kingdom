@@ -1,0 +1,45 @@
+{
+  "id": "kk-science-lab",
+  "license": {
+    "code": "MIT"
+  },
+  "title": "Science Lab (ห้องทดลองวิทยาศาสตร์)",
+  "tagline": "Help the scientists for a day: measure, design fair tests, classify living things, solve mystery animals, label plants, test for starch, weigh, explore gravity, light and materials, find volumes, follow the Moon and model the solar system.",
+  "knowledgeGoal": "Prathom 4 science (Thai core curriculum, 2560 revision): all 16 science indicators, in the nine chapters of the two IPST books.",
+  "genre": "lab helper (station jobs)",
+  "playerModes": [
+    "single"
+  ],
+  "minutes": 10,
+  "entry": "index.html",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "i18n": {
+    "locales": [
+      "th",
+      "en"
+    ],
+    "default": "th",
+    "dir": "../../i18n"
+  },
+  "contract": "window.__GA__ = { reset({seed, branch, topic}), state, status, legalActions, step, progress, snapshot, restore, phase }",
+  "difficulties": [
+    1,
+    2,
+    3
+  ],
+  "topics": [
+    "mixed",
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7",
+    "s8",
+    "s9"
+  ]
+}

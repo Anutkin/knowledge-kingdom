@@ -18,7 +18,6 @@
     'zone.math': 'ตลาดคณิตหรรษา',
     'zone.science': 'ห้องทดลองวิทยาศาสตร์',
     'zone.english': 'หมู่บ้านภาษาอังกฤษ',
-    'zone.soon': 'เร็ว ๆ นี้',
     'hub.branches': 'เลือกสาขาที่จะไปทำงาน',
     'branch.1': 'สาขาหมู่บ้าน', 'branch.1.desc': 'ตัวเลขไม่เกิน 2 หลัก หน้าจอช่วยบอกผลรวม',
     'branch.2': 'สาขาตลาดสด', 'branch.2.desc': 'ตัวเลข 3 หลัก ต้องคิดผลรวมเอง',
@@ -44,6 +43,14 @@
     'skill.line': '{tasks} งาน · ถูกครั้งแรก {pct}%',
     'mission.progress': '{n}/{goal}',
     'mission.done': 'สำเร็จ',
+
+    // cards, places and groups (platform/answers-view.js)
+    'ans.cards': "การ์ดที่ต้องวาง",
+    'ans.cardsDone': "วางครบแล้ว",
+    'ans.pickCard': "แตะการ์ด 1 ใบ แล้วแตะช่องที่จะวาง (แตะช่องที่วางแล้วเพื่อเอาคืน)",
+    'ans.pickPlace': "แตะช่องที่จะวางการ์ดใบนี้",
+    'bad.match-wrong': "มี {n} ใบที่วางผิดที่ ลองอ่านอีกครั้ง",
+    'bad.match-left': "ที่วางไว้ถูกแล้ว แต่ยังขาดอีก {n} ใบ",
 
     'game.home': '🏰 อาณาจักร',
     'game.task': 'งานที่ {i}/{n}',

@@ -14,7 +14,6 @@
 .zone.open { border-color: var(--primary); }
 .zone.open:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .zone .em { font-size: 44px; }
-.zone.locked { opacity: .6; }
 .branches { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 .branch { display: grid; gap: 6px; padding: 14px; border-radius: 14px; border: 3px solid var(--line); background: #fffdf8; text-align: left; }
 .branch.sel { border-color: var(--accent); background: #fff3e2; }
