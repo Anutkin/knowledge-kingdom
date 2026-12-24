@@ -1,6 +1,7 @@
 // Exam rules for any subject: the same station jobs as a work day, but on a paper. No hints, no feedback while working,
 // questions can be answered in any order and changed until the paper is handed in. One mark per question.
 // Pure: no DOM, no Math.random, no clock. The view keeps the time and sends 'timeup' when it runs out.
+// Two styles: 'hands' (the station jobs themselves) and 'choice' (four options each; C.choices and platform/choice.js).
 // Papers come from content/<game>/exam.js (C.exam); every chapter in C.topics also gets a chapter test, 'test-<topic>'.
 (function (root) {
   const KK = (root.KK = root.KK || {});
@@ -13,10 +14,12 @@
     const tests = C.topics.filter((x) => x.stations).map((x) => ({ id: 'test-' + x.id, kind: 'test', topic: x.id, minutes: null, parts: { [x.id]: (X.test.size || {})[x.id] || X.test.n } }));
     return mocks.concat(tests).map((p) => Object.assign(p, { n: Object.values(p.parts).reduce((a, b) => a + b, 0) }));
   }
+  const STYLES = ['hands', 'choice'];
   const paper = (C, id) => papers(C).find((p) => p.id === id) || papers(C)[0];
 
   // What a question asks, whatever order its cards and tiles were shuffled into: equal means the student meets it twice.
   function identity(T) {
+    if (T.options) return JSON.stringify([T.kind, T.form, T.q.en, T.text, T.ask, T.fig && identity(T.fig), T.options[T.want]]);
     const out = [T.kind, T.mode, T.step];
     for (const k of Object.keys(T).sort()) {
       if (SHUFFLED.includes(k)) continue;
@@ -64,18 +67,27 @@
         out.push(clone(c));
       }
     }
-    function draft(t, topic, kind, level, day, seen) {
+    // style 'choice': the job becomes a question with four options, the right one in place `seat`.
+    function choices(t, T, level, cfg, seat) {
+      const Q = KK.choice.build(C.choices[T.kind](t, T, { C, lib: R.lib, station: R.stations[T.kind], level, cfg }), seat);
+      if (Q && Q.fig) Q.fig = Object.assign({ live: false }, Q.fig, { kind: T.kind, exam: true, english: false, hinted: false, revealed: false, stars: null });
+      return Q;
+    }
+    function draft(t, topic, kind, level, day, seen, seat) {
       const own = ((X.only || {})[topic] || {})[kind] || {};
       const lv = own.level || level;
       const B = C.branches[lv];
       const cfg = Object.assign({}, B[kind], (X.override || {})[kind]);
       let best = null;
-      for (let i = 0; i < 5; i++) { // of a few drafts, keep the one least like the questions already on the paper
+      for (let i = 0; i < (seat === null ? 5 : 8); i++) { // of a few drafts, keep the one least like the questions already on the paper
         const d = Object.assign(clone(day), { branch: lv });
         const job = station({ kind }).gen(t, cfg, Object.assign({}, B, X.area), false, d);
-        for (const T of steps(Object.assign({ kind }, job))) {
-          if (own.step && T.step !== own.step) continue;
-          const type = [kind, T.mode, T.step].join('|'), same = identity(T);
+        for (const J of steps(Object.assign({ kind }, job))) {
+          if (own.step && J.step !== own.step) continue;
+          const Q = seat === null ? J : choices(t, J, lv, cfg, seat);
+          if (!Q) continue;
+          const T = Object.assign({ kind }, Q);
+          const type = [kind, T.mode, T.step, T.form].join('|'), same = identity(T);
           const cost = (seen[type] || 0) + (seen[same] ? 1000 : 0) + t.rand() * 0.5;
           if (!best || cost < best.cost) best = { cost, T, d, type, same, level: lv };
         }
@@ -83,12 +95,13 @@
       return best;
     }
     // The job asked for, or another job or level of the chapter when it would only repeat a question.
-    function question(t, topic, kinds, kind, level, day, seen) {
+    function question(t, topic, kinds, kind, level, day, seen, seat) {
       const other = kinds.filter((k) => k !== kind);
       const plans = [kind, ...other].map((k) => [k, level]).concat(Object.keys(X.levels).map(Number).filter((l) => l !== level).flatMap((l) => kinds.map((k) => [k, l])));
       let best = null;
       for (const [k, l] of plans) {
-        const x = draft(t, topic, k, l, day, seen);
+        const x = draft(t, topic, k, l, day, seen, seat);
+        if (!x) continue;
         if (!best || x.cost < best.cost - 500) best = x;
         if (best.cost < 1000) break;
       }
@@ -101,8 +114,10 @@
     function fresh(o, t) {
       const P = paper(C, o.exam);
       const lv = levels(t, P.n);
+      const style = o.style === 'choice' && C.choices ? 'choice' : 'hands';
       const seen = {};
       const tasks = [];
+      let seats = []; // places for the right option: each is used equally often, in random order
       for (const [topic, n] of Object.entries(P.parts)) {
         const kinds = [...new Set(C.topics.find((x) => x.id === topic).stations)];
         const day = { topic, used: [] };
@@ -110,14 +125,17 @@
         let deck = [];
         for (const level of mine) {
           if (!deck.length) deck = t.shuffle(kinds);
-          tasks.push(question(t, topic, kinds, deck.pop(), level, day, seen));
+          if (!seats.length) seats = t.shuffle([0, 1, 2, 3]);
+          tasks.push(question(t, topic, kinds, deck.pop(), level, day, seen, style === 'choice' ? seats.pop() : null));
         }
       }
-      return { exam: P.id, kind: P.kind, minutes: P.minutes, tasks, i: 0, phase: 'task', fb: null, score: 0, timeUp: false, outcome: null };
+      return { exam: P.id, style, kind: P.kind, minutes: P.minutes, tasks, i: 0, phase: 'task', fb: null, score: 0, timeUp: false, outcome: null };
     }
 
-    const own = (T) => station(T).actions(T, R.lib);
-    const answered = (T) => T.touched && own(T).includes('submit');
+    // A four-choice question is answered with o:0 .. o:3.
+    const own = (T) => (T.options ? T.options.map((_, j) => 'o:' + j) : station(T).actions(T, R.lib));
+    const answered = (T) => (T.options ? T.pick !== null : T.touched && own(T).includes('submit'));
+    const correct = (T) => (T.options ? T.pick === T.want : !!station(T).check(clone(T), R.lib).ok);
 
     function actions(S) {
       const ids = own(S.tasks[S.i]).filter((id) => id !== 'submit');
@@ -127,7 +145,7 @@
     function mark(S) {
       for (const T of S.tasks) {
         T.answered = answered(T);
-        T.ok = T.answered && !!station(T).check(clone(T), R.lib).ok;
+        T.ok = T.answered && correct(T);
         T.stars = T.ok ? 3 : 0;
       }
       S.score = S.tasks.filter((T) => T.ok).length;
@@ -140,12 +158,14 @@
       if (id.startsWith('go:')) { S.i = Number(id.slice(3)); return; }
       const T = S.tasks[S.i];
       T.touched = true;
+      if (T.options) { T.pick = Number(id.slice(2)); return; }
       if (R.shared && R.shared(T, id)) return;
       station(T).apply(T, id, R.lib);
     }
     // The question with the right answer filled in, and the message that explains it.
     function solution(T) {
       const c = clone(T);
+      if (T.options) return { T: Object.assign(c, { pick: c.want, revealed: true }), key: null };
       const r = station(c).reveal(c, R.lib);
       Object.assign(c, r.shown, { revealed: true });
       return { T: c, key: r.key };
@@ -161,5 +181,5 @@
     };
   }
 
-  KK.exam = { papers, paper, breakdown, identity, makeExamRules };
+  KK.exam = { STYLES, papers, paper, breakdown, identity, makeExamRules };
 })(typeof window !== 'undefined' ? window : globalThis);

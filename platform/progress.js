@@ -61,7 +61,7 @@
     const xpGained = S.score * def.exam.xpPerRight;
     p.xp += xpGained;
     p.exams = p.exams || []; // profiles saved before v0.7 have none
-    p.exams.unshift({ when: info.when || null, exam: S.exam, kind: S.kind, score: S.score, total: S.tasks.length, usedSec: info.usedSec, timeUp: S.timeUp,
+    p.exams.unshift({ when: info.when || null, exam: S.exam, style: S.style || 'hands', kind: S.kind, score: S.score, total: S.tasks.length, usedSec: info.usedSec, timeUp: S.timeUp,
       topics: info.topics.map((g) => ({ id: g.id, right: g.right, total: g.total })) });
     p.exams = p.exams.slice(0, 50);
     return { profile: p, xpGained, levelBefore: before, levelAfter: levelOf(p.xp, def.levels).level };

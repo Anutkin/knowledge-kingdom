@@ -3,6 +3,8 @@
   const KK = (root.KK = root.KK || {}); KK.slViews = KK.slViews || {};
   KK.slViews.moon = ({ h, svg, btn, t, C, pick, task, panel, rows, submitRow, draw }) => ({
     avatar: () => '🌙',
+    figure: (T) => draw.moon(T.phase, t('moon.space'), 'big'), // the name of the shape would give the answer away
+    option: (o, label) => draw.moon(o.pic, label, 'small'),
     vars: (S, T) => (T.mode === 'order' ? {} : { day: pick(C.phases[T.phase]), look: pick(C.phases[T.phase].look) }),
     bubble(S, T) {
       if (T.mode === 'order') return task(t('moon.order', { day: pick(C.phases[T.from]) }), t('moon.south'));

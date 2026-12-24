@@ -32,3 +32,26 @@
 /* The controls are of no use there either, so a panel that only holds them goes away. */
 .reviewing :is(.keypad, .drawer, .portions, .timesteps, .machine, .actions) { display: none; }
 .reviewing .panel:has(> :is(.keypad, .portions, .timesteps)):not(:has(> :is(.register, .pricetag, .kinds))) { display: none; }
+/* Choice of exam style, on the start page and in the hub (hub.css has the same rule for the hub page). */
+.styles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; margin: 8px 0 14px; }
+.btn.style { display: grid; gap: 4px; justify-items: center; text-align: center; padding: 12px; }
+.btn.style.on { border-color: var(--primary); background: #dff1f2; }
+.btn.style .small { font-weight: 400; }
+/* Four-choice questions */
+.qtext .bubble { max-width: none; }
+.ask { font-size: 20px; font-weight: 700; margin-top: 8px; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.opts.long { grid-template-columns: 1fr; }
+.btn.opt { display: flex; align-items: center; justify-content: flex-start; gap: 12px; text-align: left; min-height: 60px; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
+.opt .letter { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 2px solid currentColor; }
+.btn.opt.on { background: #dff1f2; border-color: var(--primary); }
+.btn.opt.on .letter { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.opt.right { background: #e3f5e9; border-color: var(--good); }
+.btn.opt.no { background: #fdeaea; border-color: var(--bad); }
+.stage.choice .fig, .stage.choice > .panel:not(.wide) { grid-column: 1 / -1; }
+.frac { display: inline-grid; vertical-align: middle; text-align: center; line-height: 1.15; margin: 0 3px; }
+.frac > :first-child { border-bottom: 2px solid currentColor; padding: 0 3px; }
+@media (max-width: 480px) { .btn.opt { padding: 8px; gap: 8px; } }
+.btn.opt > .moon { margin: 0; }
+.btn.opt { position: relative; }
+.opt .mark { position: absolute; top: 2px; right: 8px; font-weight: 800; }

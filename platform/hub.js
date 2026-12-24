@@ -111,11 +111,12 @@
     const taken = P.exams || [];
     const run = store.run(land.id + '.exam');
     const papers = KK.exam.papers(C);
+    const style = KK.exam.STYLES.includes(settings.examStyle) ? settings.examStyle : KK.exam.STYLES[0];
     const best = (p) => {
-      const mine = taken.filter((x) => x.exam === p.id).map((x) => Math.round(100 * x.score / x.total));
+      const mine = taken.filter((x) => x.exam === p.id && (x.style || 'hands') === style).map((x) => Math.round(100 * x.score / x.total));
       return mine.length ? t('exam.best', { pct: Math.max(...mine) }) : null;
     };
-    const link = (p, cls, ...kids) => h('a', { class: cls, href: gameUrl({ exam: p.id }), 'data-exam': p.id }, kids);
+    const link = (p, cls, ...kids) => h('a', { class: cls, href: gameUrl({ exam: p.id, style }), 'data-exam': p.id }, kids);
     const old = run && run.S && papers.find((p) => p.id === run.S.exam);
     return h('section', { class: 'panel' },
       h('h2', { style: 'margin-top:0' }, '📝 ' + t('exam.room') + ' · ' + t('zone.' + land.zone)),
@@ -123,6 +124,9 @@
       old ? h('p', {}, run.S.phase === 'done'
         ? h('a', { class: 'btn', href: gameUrl({ exam: old.id, review: 1 }), 'data-action': 'exam-last' }, '🔍 ' + t('exam.last'))
         : h('a', { class: 'btn primary', href: gameUrl({ exam: old.id }), 'data-action': 'exam-continue' }, '⏯ ' + t('exam.continue', { name: paperName(old) }))) : null,
+      h('h3', {}, t('exam.style')),
+      h('div', { class: 'styles', role: 'group', 'aria-label': t('exam.style') }, KK.exam.STYLES.map((x) => h('button', { class: 'btn style' + (x === style ? ' on' : ''), type: 'button', 'aria-pressed': String(x === style), 'data-style': x,
+        on: { click: () => { store.setSettings({ examStyle: x }); render(); } } }, h('b', {}, t('exam.style.' + x)), h('span', { class: 'small' }, t(`exam.style.${x}.about`))))),
       h('h3', {}, '⏱️ ' + t('exam.mocks')),
       h('div', { class: 'branches' }, papers.filter((p) => p.kind === 'mock').map((p) => link(p, 'branch paper', h('b', {}, paperName(p)),
         h('span', { class: 'small' }, t('exam.questions', { n: p.n }) + ' · ' + t('exam.minutes', { m: p.minutes })),
@@ -178,7 +182,7 @@
         h('ul', { class: 'small' }, P.exams.slice(0, 10).map((x) => {
           const p = KK.exam.papers(C).find((q) => q.id === x.exam);
           const parts = x.kind === 'mock' ? x.topics.map((g) => `${t('topic.' + g.id)} ${g.right}/${g.total}`).join(', ') : '';
-          return p ? h('li', {}, `${(x.when || '').slice(0, 10)} · ${paperName(p)} · ${x.score}/${x.total} (${Math.round(100 * x.score / x.total)}%)`, parts ? h('div', { class: 'muted' }, parts) : null) : null;
+          return p ? h('li', {}, `${(x.when || '').slice(0, 10)} · ${paperName(p)} · ${t('exam.style.' + (x.style || 'hands'))} · ${x.score}/${x.total} (${Math.round(100 * x.score / x.total)}%)`, parts ? h('div', { class: 'muted' }, parts) : null) : null;
         }))] : null,
       h('h3', {}, t('hub.history')),
       h('ul', { class: 'small' }, P.history.slice(0, 10).map((d) => h('li', {}, `${(d.when || '').slice(0, 10)} · ${g('branch.' + d.branch)}${d.topic && d.topic !== 'mixed' ? ' · ' + t('topic.' + d.topic) : ''} · ⭐ ${d.stars}/${d.max} · +${d.xp} XP`))),

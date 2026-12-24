@@ -1,5 +1,5 @@
 // The exam screens every game shares: start page with the rules, the paper with a timer, the result and the answer review.
-// Opened with ?exam=<paper id> on a game's page; ?review=1 opens the last finished paper. Takes the same opts as KK.startDayGame.
+// Opened with ?exam=<paper id>&style=<hands|choice> on a game's page; ?review=1 opens the last finished paper. Takes the same opts as KK.startDayGame.
 // The deadline is a clock time, so the timer keeps running when the page is closed or refreshed.
 (function (root) {
   const KK = (root.KK = root.KK || {});
@@ -9,7 +9,7 @@
     const store = KK.progress.store;
     const SLOT = GAME + '.exam'; // saved apart from an unfinished work day
     const R = KK.exam.makeExamRules(C, opts.rules);
-    const { K, G, t, params, h, act, legal, en, homeUrl, views, vars, focused, refind } = KK.makeStage(opts, { rules: R, prefix: 'exam', submit: false, redraw: () => render() });
+    const { K, G, t, params, h, act, btn, bubble, pick, legal, en, homeUrl, views, vars, focused, refind, speech } = KK.makeStage(opts, { rules: R, prefix: 'exam', submit: false, redraw: () => render() });
     const app = document.getElementById('app');
     const paperName = (P) => (P.kind === 'mock' ? t('exam.paper.' + P.id) : t('exam.testOf', { topic: t('topic.' + P.topic) }));
     const subject = `${t('exam.subject.' + GAME)} ${en() ? KK.curriculum[X.curriculum].grade.replace('ป.', 'P') : KK.curriculum[X.curriculum].grade}`;
@@ -18,6 +18,9 @@
     let P = KK.exam.paper(C, params.get('exam'));
     let run = store.run(SLOT); // { S, startedAt, endsAt, usedSec? }
     if (run && !(run.S && run.S.tasks.every((T) => R.stations[T.kind]))) run = null; // saved by another version
+    // Style of the paper: the link, else what this student chose last time.
+    let style = KK.exam.STYLES.find((x) => x === (params.get('style') || store.settings().examStyle)) || KK.exam.STYLES[0];
+    const styleName = (x) => t('exam.style.' + x);
     let confirming = false;
     let look = null; // answer review: { i, right }
     let result = null; // what this exam added to the profile
@@ -35,6 +38,9 @@
         h('p', { class: 'muted' }, subject),
         h('h1', {}, paperName(P)),
         h('p', { class: 'row', style: 'justify-content:center' }, h('span', { class: 'chip' }, t('exam.questions', { n: P.n })), h('span', { class: 'chip' }, P.minutes ? t('exam.minutes', { m: P.minutes }) : t('exam.noTimer'))),
+        h('h3', {}, t('exam.style')),
+        h('div', { class: 'styles', role: 'group', 'aria-label': t('exam.style') }, KK.exam.STYLES.map((x) => button([h('b', {}, styleName(x)), h('span', { class: 'small' }, t(`exam.style.${x}.about`))],
+          () => { style = x; store.setSettings({ examStyle: x }); renderIntro(); }, 'style' + (x === style ? ' on' : ''), { 'aria-pressed': String(x === style), 'data-action': 'style-' + x }))),
         h('ul', {},
           P.minutes ? rule('⏱️', t('exam.rule.time')) : null,
           rule('🚫', t('exam.rule.hints')), rule('🔁', t('exam.rule.change')), rule('✅', t('exam.rule.answers')),
@@ -47,12 +53,30 @@
     function start() {
       const now = Date.now();
       run = { S: null, startedAt: now, endsAt: P.minutes ? now + P.minutes * 60000 : null };
-      G.reset({ seed: Number(params.get('seed')) || (now % 2147483647), exam: P.id });
+      G.reset({ seed: Number(params.get('seed')) || (now % 2147483647), exam: P.id, style });
       root.scrollTo(0, 0);
     }
 
     // ---- the paper -------------------------------------------------------------------------------
+    // A question with four options. Its picture, if any, comes from the station's own view: figure(T), or else the first panel.
+    function choiceQuestion(S, T, note) {
+      const marked = S.phase === 'done', view = views[T.kind], F = T.fig;
+      const own = F && Object.assign({}, S, { tasks: S.tasks.map((x, j) => (j === S.i ? F : x)) });
+      const words = (s) => (T.frac ? s.split(/(\d+\/\d+)/).map((x) => (/^\d+\/\d+$/.test(x) ? h('span', { class: 'frac', role: 'img', 'aria-label': x }, x.split('/').map((n) => h('span', {}, n))) : x)) : s);
+      const ask = T.ask ? h('div', { class: 'ask', lang: 'en' }, T.ask) : null;
+      const letters = t('exam.letters');
+      const cls = (j) => (!marked ? (T.pick === j ? ' on' : '') : j === T.want ? ' right' : j === T.pick ? ' no' : '');
+      const long = T.options.some((o) => o.pic === undefined && pick(o).length > 22);
+      return h('section', { class: 'stage choice', 'data-station': T.kind },
+        note ? note() : null,
+        h('div', { class: 'panel wide qtext' }, T.text && speech ? [speech(T, [pick(T.q), ask], T.text)] : bubble(h('b', {}, words(pick(T.q))), ask)),
+        F ? (view.figure ? h('div', { class: 'panel meter fig' }, view.figure(F)) : view.panels(own, F, view.vars ? view.vars(own, F) : {})[0]) : null,
+        h('div', { class: 'panel wide opts' + (long ? ' long' : ''), role: 'group', 'aria-label': t('exam.options') }, T.options.map((o, j) => btn('o:' + j,
+          [h('b', { class: 'letter' }, letters[j]), o.pic === undefined ? h('span', {}, words(pick(o))) : view.option(o, pick(o)), marked && (j === T.want || j === T.pick) ? h('span', { class: 'mark' }, j === T.want ? '✓' : '✗') : null],
+          'opt' + cls(j), { 'aria-pressed': String(T.pick === j) }))));
+    }
     function question(S, T, note) {
+      if (T.options) return choiceQuestion(S, T, note);
       const v = vars(S, T);
       const view = views[T.kind];
       return h('section', { class: 'stage', 'data-station': T.kind },
@@ -103,7 +127,7 @@
       const n = S.tasks.length, pct = Math.round(100 * S.score / n);
       const groups = KK.exam.breakdown(C, S);
       const weak = groups.filter((g) => g.weak);
-      const again = new URLSearchParams({ exam: S.exam }); if (en()) again.set('lang', 'en');
+      const again = new URLSearchParams({ exam: S.exam, style: S.style || 'hands' }); if (en()) again.set('lang', 'en');
       const name = (g) => (S.kind === 'mock' ? t('topic.' + g.id) : `${C.stations[g.id].emoji} ${t('skill.' + g.id)}`);
       const row = (g) => h('li', { class: g.weak ? 'weak' : '' },
         h('div', {}, h('div', {}, name(g)), h('div', { class: 'meter' }, h('i', { style: `width:${100 * g.right / g.total}%` }))),
@@ -111,7 +135,7 @@
         g.weak && S.kind === 'mock' ? h('a', { class: 'btn primary', href: practiceUrl(g.topic), 'data-action': 'practice' }, t('exam.practise')) : null);
       app.append(h('section', { class: 'panel end exam-result' },
         h('h1', {}, t('exam.result')),
-        h('p', { class: 'muted' }, subject + ' · ' + paperName(P)),
+        h('p', { class: 'muted' }, `${subject} · ${paperName(P)} · ${styleName(S.style || 'hands')}`),
         S.timeUp ? h('p', { class: 'chip' }, '⏱️ ' + t('exam.timeUp')) : null,
         h('div', { class: 'score', 'data-ga-readout': 'score' }, String(S.score), h('small', {}, '/' + n)),
         h('p', { class: 'row', style: 'justify-content:center' }, h('span', { class: 'chip' }, pct + '%'), h('span', { class: 'chip' }, t('exam.used', { time: clock(run.usedSec) })), result && result.xpGained ? h('span', { class: 'chip' }, `+${result.xpGained} XP`) : null),
@@ -141,8 +165,8 @@
           button(t('exam.back'), () => { look = null; render(); }, '', { 'data-action': 'exam-back' }),
           h('div', { class: 'station' }, t('exam.at', { i: look.i + 1, n }), h('small', {}, t('topic.' + mine.topic))),
           h('span', { class: 'chip' }, mine.ok ? '✓ ' + t('exam.right') : mine.answered ? '✗ ' + t('exam.wrong') : '– ' + t('exam.blank'))),
-        h('div', { class: 'row tabs' }, tab(false, t('exam.mine')), tab(true, t('exam.answer'))),
-        h('div', { class: 'reviewing' }, question(shown, T, (v) => (look.right ? h('div', { class: 'feedback reveal wide', role: 'status' }, h('span', { class: 'msg' }, t(sol.key, v))) : null))),
+        ...(mine.options ? [] : [h('div', { class: 'row tabs' }, tab(false, t('exam.mine')), tab(true, t('exam.answer')))]),
+        h('div', { class: 'reviewing' }, question(shown, T, (v) => (mine.options ? (T.why ? h('div', { class: 'feedback reveal wide', role: 'status' }, h('span', { class: 'msg' }, '💡 ' + pick(T.why))) : null) : look.right ? h('div', { class: 'feedback reveal wide', role: 'status' }, h('span', { class: 'msg' }, t(sol.key, v))) : null))),
         h('nav', { class: 'panel examnav' }, h('div', { class: 'row steps' },
           button(t('exam.prev'), turn(look.i - 1), '', { disabled: look.i === 0, 'data-action': 'exam-prev' }),
           button(t('exam.next'), turn(look.i + 1), 'primary', { disabled: look.i === n - 1, 'data-action': 'exam-next' }))));
@@ -188,7 +212,8 @@
       if (!K.S || K.S.phase === 'done' || confirming) return;
       if (e.target && (e.target.tagName === 'INPUT' || (e.key === 'Enter' && /^(BUTTON|A)$/.test(e.target.tagName) && e.target.matches(':focus-visible')))) return;
       if (e.key === 'Enter') { if (K.S.i < K.S.tasks.length - 1) { e.preventDefault(); go(K.S.i + 1); } return; }
-      const id = opts.key && opts.key(e.key, K.S);
+      const T = K.S.tasks[K.S.i];
+      const id = T.options ? 'o:' + (Number(e.key) - 1) : opts.key && opts.key(e.key, K.S);
       if (id && legal().has(id)) { e.preventDefault(); act(id); }
     });
 

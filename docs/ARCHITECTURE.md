@@ -191,7 +191,7 @@ was compared only in paraphrase, and the guide pages on elasticity, electricity,
 Not covered: hands-on investigations, classroom discussion (ว2.1 ป.4/2 is practised only as reasoning from results), weighing gases,
 the level surface of liquids, and computing science (ว4.2), which has its own IPST book.
 
-## 7. Exams (v0.7)
+## 7. Exams (v0.7, four choices v0.8)
 
 The hub's exam room has, for every game, timed mock exams (term 1, term 2: 20 questions in 40 minutes; whole year: 30 questions in
 60 minutes) and one untimed chapter test per lesson (10 questions; 6 for Story Time). Opened with `?exam=<paper id>` on the game's page.
@@ -199,6 +199,11 @@ The hub's exam room has, for every game, timed mock exams (term 1, term 2: 20 qu
 - **Same stations, exam rules.** `platform/exam.js` builds a paper from `C.exam` and calls each station's `gen`, `actions`, `apply` and
   `check`, so a new station or grade gets exams without new code. No hint, no Check button, no running totals (`live` is off), no
   English-speaking customers in maths. Questions can be done in any order and changed until the paper is handed in.
+- **Two styles.** The student picks one on the start page or in the exam room (`&style=hands` or `&style=choice`; remembered). *Hands-on* is the
+  station job itself. *4 choices* turns the same job into a question with four options: one maker per station in
+  `content/<game>/choices.js` gives the question, the right answer and believable wrong ones, and `platform/choice.js` places them so ก ข ค ง
+  are right equally often. A question can show a picture: the station's view draws it (`figure`, or its first panel).
+  A new station needs a maker there; `tests/choice.test.mjs` fails without one.
 - **One question, one mark.** A job with several steps (checkout, chart, story, clinic, fair test, measuring, mystery) gives one question
   per step, with the earlier steps already solved. No two questions on a paper are the same.
 - **Difficulty** is mixed from all three branches (30 / 40 / 30 %), whatever the student has unlocked.
@@ -209,7 +214,8 @@ The hub's exam room has, for every game, timed mock exams (term 1, term 2: 20 qu
   Exams give 3 XP per right answer and do not count for missions.
 - **To change** question counts, minutes, chapters, difficulty or the pass mark (50 %), edit `content/<game>/exam.js`.
 
-`tests/exam.test.mjs` takes 1,360 papers (blank, perfect and random). `tests/browser.exam.mjs` takes every paper through the real buttons.
+`tests/exam.test.mjs` takes 1,360 papers (blank, perfect and random). `tests/choice.test.mjs` does the same for four choices: four different
+options, one right, no repeats, and most maths answers worked out again from the question's own words. `tests/browser.exam.mjs` takes every paper through the real buttons.
 Not a copy of any school's or O-NET's paper: the questions are the game's own.
 
 ## 8. Maths content review against textbooks
