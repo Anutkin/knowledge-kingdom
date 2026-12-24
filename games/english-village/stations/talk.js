@@ -3,7 +3,7 @@
   const KK = (root.KK = root.KK || {}); KK.evStations = KK.evStations || {};
   KK.evStations.talk = (C, lib) => ({
     gen(t, cfg, B, _english, day) {
-      const area = Number(Object.keys(C.branches).find((b) => C.branches[b] === B));
+      const area = day.branch;
       const all = C.talks.map((x, i) => i).filter((i) => C.talks[i].b === area && (day.topic === 'mixed' || C.talks[i].u === day.topic));
       const fresh = all.filter((i) => !day.used.includes('talk' + i));
       const talk = t.pick(fresh.length ? fresh : all);

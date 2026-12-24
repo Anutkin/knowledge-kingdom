@@ -1,11 +1,11 @@
 {
   "name": "knowledge-kingdom",
-  "version": "0.6.0",
+  "version": "0.8.0",
   "private": true,
   "description": "Knowledge Kingdom: browser learning games for Thai Prathom 4 (Math, Science, English).",
   "license": "MIT",
   "scripts": {
-    "test": "node tests/rules.test.mjs && node tests/progress.test.mjs && node tests/english.test.mjs && node tests/science.test.mjs",
+    "test": "node tests/rules.test.mjs && node tests/progress.test.mjs && node tests/english.test.mjs && node tests/science.test.mjs && node tests/exam.test.mjs && node tests/choice.test.mjs",
     "serve": "npx --yes http-server -c-1 -p 8080 ."
   }
 }

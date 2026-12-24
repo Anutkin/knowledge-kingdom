@@ -8,12 +8,13 @@ export function load() {
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   const scripts = (dir) => fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith('.js')).map((f) => dir + '/' + f);
-  for (const f of ['platform/kernel.js', 'platform/day.js', 'platform/answers.js', 'curriculum/th-p4-math.js', 'content/math-market/items.js',
+  const content = (g) => scripts('content/' + g).sort((a, b) => a.endsWith('/choices.js') - b.endsWith('/choices.js')); // uses the other files
+  for (const f of ['platform/kernel.js', 'platform/day.js', 'platform/exam.js', 'platform/choice.js', 'platform/answers.js', 'curriculum/th-p4-math.js', 'content/math-market/items.js',
     'content/math-market/levels.js', 'content/math-market/progression.js', 'content/math-market/numbers.js',
-    'content/math-market/english.js', ...scripts('games/math-market/stations'), 'games/math-market/rules.js',
-    'curriculum/th-p4-english.js', ...scripts('content/english-village'), ...scripts('games/english-village/stations'), 'games/english-village/rules.js',
-    'curriculum/th-p4-science.js', ...scripts('content/science-lab'), ...scripts('games/science-lab/stations'), 'games/science-lab/rules.js',
-    'i18n/th.js', 'i18n/en.js', 'i18n/english-village.th.js', 'i18n/english-village.en.js', 'i18n/science-lab.th.js', 'i18n/science-lab.en.js', 'platform/progress.js']) {
+    'content/math-market/english.js', 'content/math-market/exam.js', 'content/math-market/choices.js', ...scripts('games/math-market/stations'), 'games/math-market/rules.js',
+    'curriculum/th-p4-english.js', ...content('english-village'), ...scripts('games/english-village/stations'), 'games/english-village/rules.js',
+    'curriculum/th-p4-science.js', ...content('science-lab'), ...scripts('games/science-lab/stations'), 'games/science-lab/rules.js',
+    'i18n/th.js', 'i18n/en.js', 'i18n/exam.th.js', 'i18n/exam.en.js', 'i18n/english-village.th.js', 'i18n/english-village.en.js', 'i18n/science-lab.th.js', 'i18n/science-lab.en.js', 'platform/progress.js']) {
     if (fs.existsSync(path.join(root, f))) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
   return ctx.KK;

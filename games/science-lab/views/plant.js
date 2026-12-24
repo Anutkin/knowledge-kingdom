@@ -2,6 +2,7 @@
 (function (root) {
   const KK = (root.KK = root.KK || {}); KK.slViews = KK.slViews || {};
   KK.slViews.plant = ({ h, t, C, pick, task, panel, rows, cards, place, draw }) => ({
+    figure: (T) => draw[T.pic === 'flower' ? 'flower' : 'plant'](t('plant.picture')),
     avatar: (S, T) => (T.mode === 'path' ? C.paths[T.path].emoji : T.pic === 'flower' ? '🌺' : '🌻'),
     bubble: (S, T) => (T.mode === 'path' ? task(pick(C.paths[T.path]), t('plant.path')) : task(t(T.jobs ? 'plant.jobs' : 'plant.parts'))),
     panels(S, T) {

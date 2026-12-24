@@ -7,7 +7,7 @@
   const clone = (x) => JSON.parse(JSON.stringify(x));
 
   function blankGame() {
-    return { xp: 0, days: 0, missions: {}, done: {}, rewards: [], skills: {}, best: {}, history: [] };
+    return { xp: 0, days: 0, missions: {}, done: {}, rewards: [], skills: {}, best: {}, history: [], exams: [] };
   }
   function levelOf(xp, levels) {
     let lv = 1;
@@ -53,6 +53,20 @@
     return { profile: p, xpGained, levelBefore: before, levelAfter: after, newMissions, newRewards };
   }
 
+  // Record a finished exam (platform/exam.js end state). info = { when, usedSec, topics: KK.exam.breakdown(...) }.
+  // Exams give XP for right answers but do not count for missions or the practice record.
+  function applyExam(profile, def, S, info) {
+    const p = clone(profile);
+    const before = levelOf(p.xp, def.levels).level;
+    const xpGained = S.score * def.exam.xpPerRight;
+    p.xp += xpGained;
+    p.exams = p.exams || []; // profiles saved before v0.7 have none
+    p.exams.unshift({ when: info.when || null, exam: S.exam, style: S.style || 'hands', kind: S.kind, score: S.score, total: S.tasks.length, usedSec: info.usedSec, timeUp: S.timeUp,
+      topics: info.topics.map((g) => ({ id: g.id, right: g.right, total: g.total })) });
+    p.exams = p.exams.slice(0, 50);
+    return { profile: p, xpGained, levelBefore: before, levelAfter: levelOf(p.xp, def.levels).level };
+  }
+
   // ---- storage -----------------------------------------------------------------------------
   let memory = null; // used when localStorage is blocked (some private-browsing modes)
   function readAll() {
@@ -82,5 +96,5 @@
     resetAll() { memory = null; try { root.localStorage && root.localStorage.removeItem(KEY); } catch (e) { /* ignore */ } },
   };
 
-  KK.progress = { applyDay, levelOf, blankGame, store, KEY };
+  KK.progress = { applyDay, applyExam, levelOf, blankGame, store, KEY };
 })(typeof window !== 'undefined' ? window : globalThis);

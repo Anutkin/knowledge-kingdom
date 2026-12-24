@@ -41,7 +41,7 @@
         Object.keys(T.a).forEach((v) => { T.b[v] = v === T.test ? 1 - T.a[v] : T.a[v]; });
         return { key: 'reveal.fair-set', step: T.ask ? 'what' : 'result' };
       }
-      if (T.step === 'what') { T.pick = null; return { key: 'reveal.fair-what', step: 'result' }; }
+      if (T.step === 'what') { T.pick = null; return { key: 'reveal.fair-what', step: 'result', shown: { pick: 'right' } }; } // shown = the answer itself, for exam review
       T.pick = this.answer(T);
       return { key: 'reveal.fair' };
     },

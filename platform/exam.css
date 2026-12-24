@@ -1,0 +1,57 @@
+/* Exam screens (platform/exam-view.js), on top of day.css. */
+/* Question number, topic and timer stay in view while the student scrolls. */
+.examtop { position: sticky; top: 0; z-index: 5; flex-wrap: nowrap; background: var(--bg); padding: 8px 0; margin-bottom: 4px; }
+.examtop .station { flex: 1 1 auto; order: 0; line-height: 1.2; min-width: 0; }
+.examtop .btn, .examtop .chip { flex: none; }
+.examtop .station small { display: block; font-size: 14px; font-weight: 600; color: var(--muted); }
+.timer { font-size: 20px; font-variant-numeric: tabular-nums; }
+.timer.soon { background: #fff4cc; border-color: #e6c44d; }
+.timer.last { background: #fdeaea; border-color: var(--bad); color: #a62626; }
+.examnav { margin-top: 12px; display: grid; gap: 12px; }
+.examnav .steps { justify-content: space-between; }
+.qlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+.btn.q { padding: 4px; min-width: 0; box-shadow: none; }
+.btn.q.did { background: #dff1f2; border-color: var(--primary); }
+.btn.q.now { outline: 3px solid var(--accent); outline-offset: 1px; }
+.btn.q.ok { background: #e3f5e9; border-color: #8fd3a8; }
+.btn.q.no { background: #fdeaea; border-color: #f0a5a5; }
+.examnav .feedback.bad { animation: none; background: #fff8d6; border-color: #f0d36b; }
+.exam-intro .feedback.bad { animation: none; font-size: 17px; }
+.score { font-size: 76px; font-weight: 800; line-height: 1.1; color: var(--primary); }
+.score small { font-size: 34px; color: var(--muted); }
+.end .marks li { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; }
+.end .marks li.weak { border-color: #f0c48a; background: #fff6ea; }
+.marks .btn { grid-column: 1 / -1; }
+.marks .meter { height: 8px; background: #f0e6d3; border-radius: 9px; overflow: hidden; margin-top: 4px; }
+.marks .meter i { display: block; height: 100%; background: var(--good); }
+.marks .weak .meter i { background: var(--accent); }
+.tabs { margin-bottom: 12px; }
+.tabs .btn { flex: 1 1 0; }
+/* In review nothing can be pressed, so buttons keep their full colour. */
+.reviewing .btn[disabled] { opacity: 1; }
+/* The controls are of no use there either, so a panel that only holds them goes away. */
+.reviewing :is(.keypad, .drawer, .portions, .timesteps, .machine, .actions) { display: none; }
+.reviewing .panel:has(> :is(.keypad, .portions, .timesteps)):not(:has(> :is(.register, .pricetag, .kinds))) { display: none; }
+/* Choice of exam style, on the start page and in the hub (hub.css has the same rule for the hub page). */
+.styles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; margin: 8px 0 14px; }
+.btn.style { display: grid; gap: 4px; justify-items: center; text-align: center; padding: 12px; }
+.btn.style.on { border-color: var(--primary); background: #dff1f2; }
+.btn.style .small { font-weight: 400; }
+/* Four-choice questions */
+.qtext .bubble { max-width: none; }
+.ask { font-size: 20px; font-weight: 700; margin-top: 8px; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.opts.long { grid-template-columns: 1fr; }
+.btn.opt { display: flex; align-items: center; justify-content: flex-start; gap: 12px; text-align: left; min-height: 60px; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
+.opt .letter { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 2px solid currentColor; }
+.btn.opt.on { background: #dff1f2; border-color: var(--primary); }
+.btn.opt.on .letter { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.opt.right { background: #e3f5e9; border-color: var(--good); }
+.btn.opt.no { background: #fdeaea; border-color: var(--bad); }
+.stage.choice .fig, .stage.choice > .panel:not(.wide) { grid-column: 1 / -1; }
+.frac { display: inline-grid; vertical-align: middle; text-align: center; line-height: 1.15; margin: 0 3px; }
+.frac > :first-child { border-bottom: 2px solid currentColor; padding: 0 3px; }
+@media (max-width: 480px) { .btn.opt { padding: 8px; gap: 8px; } }
+.btn.opt > .moon { margin: 0; }
+.btn.opt { position: relative; }
+.opt .mark { position: absolute; top: 2px; right: 8px; font-weight: 800; }
