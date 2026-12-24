@@ -3,7 +3,7 @@
   const KK = (root.KK = root.KK || {}); KK.evStations = KK.evStations || {};
   KK.evStations.story = (C, lib) => ({
     gen(t, cfg, B, _english, day) {
-      const area = Number(Object.keys(C.branches).find((b) => C.branches[b] === B));
+      const area = day.branch;
       const any = ['mixed', 'stories'].includes(day.topic);
       const all = C.stories.map((x, i) => i).filter((i) => C.stories[i].b.includes(area) && (any || C.stories[i].u === day.topic));
       const fresh = all.filter((i) => !day.used.includes('story' + i));

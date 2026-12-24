@@ -28,7 +28,7 @@
       const branch = C.branches[o.branch] ? Number(o.branch) : 1;
       const B = C.branches[branch];
       const kinds = plan(o, t, B);
-      const day = { topic: topicOf(o), used: [] }; // lets a station avoid repeating a sentence or word in one day
+      const day = { topic: topicOf(o), branch, used: [] }; // lets a station avoid repeating a sentence or word in one day
       const tasks = kinds.map((kind) => {
         const st = S_[kind];
         const english = !!st.english && t.chance(B.englishChance);
@@ -114,6 +114,7 @@
       phase: (S) => (S.phase === 'done' ? 'done' : S.tasks[S.i].kind),
       stations: S_,
       lib,
+      shared: hooks.apply, // input shared by a game's stations; the exam rules (platform/exam.js) use it too
       MAX_WRONG,
     };
   };

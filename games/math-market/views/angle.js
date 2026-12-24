@@ -38,7 +38,8 @@
       },
       bubble: (S, T, v) => bubble(t('angle.' + T.mode, v), h('div', { class: 'muted' }, t('angle.do'))),
       panels(S, T) {
-        const show = T.live || T.mode === 'kind';
+        const exam = T.exam && T.stars === null; // the names and their table would give the answer away
+        const show = !exam && (T.live || T.mode === 'kind');
         const steps = T.steps.slice().sort((a, b) => b - a);
         return [
           h('div', { class: 'panel' }, protractor(T),
@@ -47,7 +48,7 @@
           h('div', { class: 'panel' },
             h('div', { class: 'timesteps' }, steps.map((s) => h('div', { class: 'stepper' },
               h('span', { class: 'step-label' }, `${s}°`), btn('a-' + s, '↻ −'), btn('a+' + s, '↺ +')))),
-            h('table', { class: 'kinds' }, ['acute', 'right', 'obtuse', 'straight', 'reflex'].filter((k) => T.max > 180 || k !== 'reflex').map((k) =>
+            exam ? null : h('table', { class: 'kinds' }, ['acute', 'right', 'obtuse', 'straight', 'reflex'].filter((k) => T.max > 180 || k !== 'reflex').map((k) =>
               h('tr', {}, h('td', {}, t('kind.' + k)), h('td', {}, t('kindRange.' + k))))),
             submitRow()),
         ];

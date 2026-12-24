@@ -93,6 +93,8 @@
           h('a', { class: 'btn go', style: 'text-decoration:none;font-size:22px', href: gameUrl({ branch, topic }), 'data-action': 'play' }, '▶ ' + g('hub.play')),
           run && run.phase !== 'done' ? h('a', { class: 'btn primary', style: 'text-decoration:none', href: gameUrl({ continue: 1 }) }, '⏯ ' + t('hub.continue')) : null)),
 
+      examRoom(P),
+
       h('div', { class: 'grid2' },
         h('section', { class: 'panel' }, h('h2', { style: 'margin-top:0' }, '🎯 ' + t('hub.missions')), missions(P)),
         h('section', { class: 'panel' },
@@ -101,6 +103,32 @@
           h('h2', {}, '📈 ' + t('hub.skills')), skills(P))),
 
       teacher(P));
+  }
+
+  // Mock exams with a timer and one short test per chapter; platform/exam.js lists the papers.
+  const paperName = (p) => (p.kind === 'mock' ? t('exam.paper.' + p.id) : t('topic.' + p.topic));
+  function examRoom(P) {
+    const taken = P.exams || [];
+    const run = store.run(land.id + '.exam');
+    const papers = KK.exam.papers(C);
+    const best = (p) => {
+      const mine = taken.filter((x) => x.exam === p.id).map((x) => Math.round(100 * x.score / x.total));
+      return mine.length ? t('exam.best', { pct: Math.max(...mine) }) : null;
+    };
+    const link = (p, cls, ...kids) => h('a', { class: cls, href: gameUrl({ exam: p.id }), 'data-exam': p.id }, kids);
+    const old = run && run.S && papers.find((p) => p.id === run.S.exam);
+    return h('section', { class: 'panel' },
+      h('h2', { style: 'margin-top:0' }, '📝 ' + t('exam.room') + ' · ' + t('zone.' + land.zone)),
+      h('div', { class: 'small muted' }, t('exam.roomHint')),
+      old ? h('p', {}, run.S.phase === 'done'
+        ? h('a', { class: 'btn', href: gameUrl({ exam: old.id, review: 1 }), 'data-action': 'exam-last' }, '🔍 ' + t('exam.last'))
+        : h('a', { class: 'btn primary', href: gameUrl({ exam: old.id }), 'data-action': 'exam-continue' }, '⏯ ' + t('exam.continue', { name: paperName(old) }))) : null,
+      h('h3', {}, '⏱️ ' + t('exam.mocks')),
+      h('div', { class: 'branches' }, papers.filter((p) => p.kind === 'mock').map((p) => link(p, 'branch paper', h('b', {}, paperName(p)),
+        h('span', { class: 'small' }, t('exam.questions', { n: p.n }) + ' · ' + t('exam.minutes', { m: p.minutes })),
+        h('span', { class: 'small muted' }, best(p) || t('exam.new'))))),
+      h('h3', {}, '📚 ' + t('exam.tests')),
+      h('div', { class: 'topics' }, papers.filter((p) => p.kind === 'test').map((p) => link(p, 'topic paper', paperName(p), best(p) ? h('span', { class: 'small muted' }, ' · ' + best(p)) : null))));
   }
 
   function gameUrl(q) {
@@ -146,6 +174,12 @@
       h('ul', { class: 'small' }, codes.map((c) => h('li', {}, `${c}: ${en() ? cur.indicators[c].en : cur.indicators[c].th}`))),
       h('h3', {}, g('hub.textbook', { publisher: cur.textbook.publisher })),
       h('ul', { class: 'small' }, [...new Set(Object.values(C.stations).flatMap((x) => x.textbook))].sort().map((l) => h('li', {}, `${l.replace('b', en() ? 'Book ' : 'เล่ม ').replace('u', 'Unit ').replace('-', ' #')}: ${cur.textbook.lessons[l]}`))),
+      (P.exams || []).length ? [h('h3', {}, t('exam.history')),
+        h('ul', { class: 'small' }, P.exams.slice(0, 10).map((x) => {
+          const p = KK.exam.papers(C).find((q) => q.id === x.exam);
+          const parts = x.kind === 'mock' ? x.topics.map((g) => `${t('topic.' + g.id)} ${g.right}/${g.total}`).join(', ') : '';
+          return p ? h('li', {}, `${(x.when || '').slice(0, 10)} · ${paperName(p)} · ${x.score}/${x.total} (${Math.round(100 * x.score / x.total)}%)`, parts ? h('div', { class: 'muted' }, parts) : null) : null;
+        }))] : null,
       h('h3', {}, t('hub.history')),
       h('ul', { class: 'small' }, P.history.slice(0, 10).map((d) => h('li', {}, `${(d.when || '').slice(0, 10)} · ${g('branch.' + d.branch)}${d.topic && d.topic !== 'mixed' ? ' · ' + t('topic.' + d.topic) : ''} · ⭐ ${d.stars}/${d.max} · +${d.xp} XP`))),
       h('div', { class: 'row' },

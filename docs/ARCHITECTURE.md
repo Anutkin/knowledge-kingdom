@@ -32,6 +32,8 @@ platform/                       Subject-agnostic engine. Never mentions maths, s
   day.js                        Rules of a work day: job queue, hints, tries, stars, XP (pure)
   answers.js, answers-view.js, answers.css  Shared ways of answering: cards in places, cards in groups, on/off choices
   day-view.js, day.css          Screen shell of a work day: top bar, feedback, end screen, keyboard, saving
+  stage.js                      What the work day and the exam screens share: DOM helpers, action buttons, station views
+  exam.js                       Rules of an exam paper on top of the same stations (pure); exam-view.js, exam.css draw it
   progress.js                   Profile, XP → level, missions, rewards, per-skill stats, localStorage
   i18n.js                       t(key, vars), Thai default + English, shared number formats
   sound.js                      Synthesised sounds + English speech (browser voice)
@@ -40,7 +42,7 @@ curriculum/
   th-p4-math.js                 Indicator codes (ค1.1 ป.4/…) + limits (max digits, decimal ops allowed)
   th-p4-english.js              Indicator codes (ต1.1 ป.4/…), DLTV lesson list, vocabulary limit
   th-p4-science.js              Indicator codes (ว1.2 ป.4/…), IPST lesson list
-content/<game>/                 DATA ONLY: items, prices, branches (difficulty), missions, rewards, English lines
+content/<game>/                 DATA ONLY: items, prices, branches (difficulty), missions, rewards, English lines, exam papers (exam.js)
 games/<game>/
   rules.js                      What the game's stations share, on top of platform/day.js
   stations/<kind>.js            Pure rules for one station (gen, actions, check, reveal, solve)
@@ -189,7 +191,28 @@ was compared only in paraphrase, and the guide pages on elasticity, electricity,
 Not covered: hands-on investigations, classroom discussion (ว2.1 ป.4/2 is practised only as reasoning from results), weighing gases,
 the level surface of liquids, and computing science (ว4.2), which has its own IPST book.
 
-## 7. Maths content review against textbooks
+## 7. Exams (v0.7)
+
+The hub's exam room has, for every game, timed mock exams (term 1, term 2: 20 questions in 40 minutes; whole year: 30 questions in
+60 minutes) and one untimed chapter test per lesson (10 questions; 6 for Story Time). Opened with `?exam=<paper id>` on the game's page.
+
+- **Same stations, exam rules.** `platform/exam.js` builds a paper from `C.exam` and calls each station's `gen`, `actions`, `apply` and
+  `check`, so a new station or grade gets exams without new code. No hint, no Check button, no running totals (`live` is off), no
+  English-speaking customers in maths. Questions can be done in any order and changed until the paper is handed in.
+- **One question, one mark.** A job with several steps (checkout, chart, story, clinic, fair test, measuring, mystery) gives one question
+  per step, with the earlier steps already solved. No two questions on a paper are the same.
+- **Difficulty** is mixed from all three branches (30 / 40 / 30 %), whatever the student has unlocked.
+- **Timer.** Rules have no clock: the view keeps a deadline and sends `timeup`. The deadline is a clock time, so closing the page does not
+  stop it. The paper is saved after every action, apart from an unfinished work day.
+- **Result.** Score, time used, marks per chapter (per kind of job in a chapter test), practice links for chapters under 70 %, and every question
+  with the student's answer and the right one. Results are kept in `profile.exams` (last 50) and listed for teachers and parents.
+  Exams give 3 XP per right answer and do not count for missions.
+- **To change** question counts, minutes, chapters, difficulty or the pass mark (50 %), edit `content/<game>/exam.js`.
+
+`tests/exam.test.mjs` takes 1,360 papers (blank, perfect and random). `tests/browser.exam.mjs` takes every paper through the real buttons.
+Not a copy of any school's or O-NET's paper: the questions are the game's own.
+
+## 8. Maths content review against textbooks
 
 Checked on 2026-12-21 against the IPST (สสวท.) Prathom 4 Math lesson lists (proj14.ipst.ac.th, Book 1 and
 Book 2). Those pages list lesson titles and videos, not the book text, so the check covers topics, order and
@@ -215,13 +238,14 @@ Still open: how the book writes a remainder (the game shows `150 ÷ 12 = 12 เ�
 short division and 3-digit divisors (#29, #33-34), which the game leaves out to stay within the indicator's 2-digit limit.
 `verified` stays `false` until a teacher checks the book pages.
 
-## 8. Running and testing
+## 9. Running and testing
 
 - Play: open `index.html` from any static server (or the published link). No build step.
 - `npm test`: generates 15,540 jobs across all branches and lessons and checks the limits; plays perfect
   days (must win with full stars), three wrong tries on every station (must show the working) and random
   days (must always end); checks textbook ids, Thai/English number words, missions and levels.
 - `npm test` also runs the English Village checks (48,300 jobs, section 5) and the Science Lab checks (53,700 jobs, section 6).
+- `npm test` ends with the exam checks (section 7).
 - `tests/browser.smoke.mjs`: plays every lesson of all three games on every branch through the real buttons at phone, tablet
   and PC sizes (with a hint and a wrong try on each job) and fails on page errors, untranslated text and
   sideways scrolling.

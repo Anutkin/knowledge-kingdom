@@ -5,76 +5,20 @@
 (function (root) {
   const KK = (root.KK = root.KK || {});
   KK.startDayGame = function (opts) {
+    if (new URLSearchParams(location.search).has('exam')) return KK.startExamGame(opts); // same page, exam rules: platform/exam-view.js
     const { game: GAME, content: C, rules: R } = opts;
     const { t } = KK.i18n;
     const own = KK.i18n.scoped(opts.prefix); // the game's own wording for shared messages
-    const fmt = KK.fmt;
     const store = KK.progress.store;
-
-    const params = new URLSearchParams(location.search);
-    const settings = store.settings();
-    KK.i18n.set(params.get('lang') || settings.lang);
-    KK.sound.set(settings.sound);
-    const en = () => KK.i18n.lang === 'en';
-    const homeUrl = () => '../../index.html?zone=' + GAME + (en() ? '&lang=en' : '');
-
-    const K = KK.createKernel(R);
-    const G = K.api;
-    window.__GA__ = G; // Game-Anything contract: lets test agents and the verifier play
+    const { K, G, params, h, btn, act, legal, en, pick, homeUrl, views, vars, focused, refind } = KK.makeStage(opts, { redraw: () => render() });
 
     let recorded = null; // summary of the finished day, recorded once
     const app = document.getElementById('app');
 
-    // ---- tiny DOM helpers (text only, never HTML strings) --------------------------------------
-    function fill(el, attrs, kids) {
-      for (const [k, v] of Object.entries(attrs || {})) {
-        if (v === null || v === undefined || v === false) continue;
-        if (k === 'on') for (const [ev, f] of Object.entries(v)) el.addEventListener(ev, f);
-        else el.setAttribute(k === 'className' ? 'class' : k, v === true ? '' : v);
-      }
-      for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
-      return el;
-    }
-    const h = (tag, attrs, ...kids) => fill(document.createElement(tag), attrs, kids);
-    const svg = (tag, attrs, ...kids) => fill(document.createElementNS('http://www.w3.org/2000/svg', tag), attrs, kids);
-    const legal = () => new Set(G.legalActions().map((a) => a.id));
-    function act(id) {
-      const ok = G.step(id);
-      if (!ok) return;
-      const S = K.S;
-      if (opts.sound && opts.sound(id)) { /* the game played its own sound */ }
-      else if (S.fb && id === 'submit') (S.fb.kind === 'bad' ? KK.sound.bad : KK.sound.good)();
-      else KK.sound.tap();
-    }
-    const btn = (id, label, cls = '', extra = {}) => {
-      const L = legal();
-      return h('button', Object.assign({ class: 'btn ' + cls, type: 'button', 'data-action': id, disabled: !L.has(id), on: { click: () => act(id) } }, extra), label);
-    };
-    const submitRow = (...extra) => h('div', { class: 'actions' }, ...extra, btn('submit', t('game.submit'), 'primary submit'));
-    const bubble = (...kids) => h('div', { class: 'bubble' }, ...kids);
-    const pick = (o) => (en() ? o.en : o.th); // a content record's name in the UI language
-    const stepper = (label, minus, plus, value, readout) => h('div', { class: 'stepper' },
-      label ? h('span', { class: 'step-label' }, label) : null,
-      minus.map(([id, text]) => btn(id, text)),
-      h('span', { class: 'count', 'data-ga-readout': readout || null }, value),
-      plus.map(([id, text]) => btn(id, text)));
-
-    const base = { h, svg, btn, act, legal, t, fmt, en, C, R, G, submitRow, pick, bubble, stepper, redraw: () => K.S && render() };
-    const ctx = Object.assign(base, opts.helpers ? opts.helpers(base) : {});
-    const views = {};
-    for (const [kind, make] of Object.entries(opts.views)) views[kind] = make(ctx);
-
-    function vars(S, T) {
-      const v = views[T.kind].vars ? views[T.kind].vars(S, T) : {};
-      if (S.fb && S.fb.vars) for (const [k, x] of Object.entries(S.fb.vars)) if (!(k in v)) v[k] = typeof x === 'number' ? fmt.int(x) : x;
-      return v;
-    }
-
     // ---- screens -------------------------------------------------------------------------------
     function render() {
       const S = K.S;
-      const el = document.activeElement; // keep focus across redraws for keyboard players (not after a tap: Enter must still submit)
-      const active = el && el.dataset.action && el.matches(':focus-visible') && el.dataset.action;
+      const active = focused();
       app.replaceChildren();
       if (G.status() !== 'playing') return renderEnd(S);
       const T = S.tasks[S.i];
@@ -91,7 +35,7 @@
       if (S.fb) stage.append(renderFeedback(S, T, v));
       app.append(stage);
       const focus = app.querySelector('[data-action="next"]');
-      const again = active && [...app.querySelectorAll('[data-action]')].find((b) => b.dataset.action === active && !b.disabled);
+      const again = refind(app, active);
       if (focus || again) (focus || again).focus({ preventScroll: !focus });
     }
 
