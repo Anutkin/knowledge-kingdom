@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "player": "Thai Prathom 5 students, aged 10-11, playing on school tablets, home phones or PCs.",
+  "goal": "Calculate with fractions, decimals and percentages, read data, and reason about lines, shapes and volume.",
+  "rules": [
+    {
+      "id": "T1",
+      "station": "rank",
+      "indicator": "ค1.1-ป5/3",
+      "statement": "Fractions are compared by making the denominators equal or by comparing with a benchmark.",
+      "boundary": "Cards in one job always have different values."
+    },
+    {
+      "id": "T2",
+      "station": "juice",
+      "indicator": "ค1.1-ป5/3",
+      "statement": "Fractions are added or subtracted only after both use one common denominator.",
+      "boundary": "Any common denominator on offer is accepted, not only the smallest."
+    },
+    {
+      "id": "T3",
+      "station": "cup",
+      "indicator": "ค1.1-ป5/4, 5/5",
+      "statement": "\"Of\" means multiply; dividing by a fraction is multiplying by its reciprocal.",
+      "boundary": "Any equal fraction or mixed number is right; simplest form is not required."
+    },
+    {
+      "id": "T4",
+      "station": "post",
+      "indicator": "ค1.1-ป5/1",
+      "statement": "A fraction whose denominator divides 10, 100 or 1,000 has an exact decimal; 5 or more rounds up.",
+      "boundary": "Other fractions are left out."
+    },
+    {
+      "id": "T5",
+      "station": "cloth",
+      "indicator": "ค1.1-ป5/6, 5/7, 5/8",
+      "statement": "Multiply or divide as whole numbers, then place the decimal point.",
+      "boundary": "Quotients are exact, with at most 3 decimal places."
+    },
+    {
+      "id": "T6",
+      "station": "parcel",
+      "indicator": "ค2.1-ป5/1, 5/2",
+      "statement": "Quantities are added or subtracted in the same unit.",
+      "boundary": "kg and g, km and m, m and cm, l and ml only."
+    },
+    {
+      "id": "T7",
+      "station": "graph",
+      "indicator": "ค3.1-ป5/1",
+      "statement": "A line graph shows change over time.",
+      "boundary": "Every value lies on a grid step."
+    },
+    {
+      "id": "T8",
+      "station": "bars",
+      "indicator": "ค3.1-ป5/2",
+      "statement": "Paired bars compare two groups; a broken axis leaves out an empty part of the scale.",
+      "boundary": "Every value lies on a grid step. Data is made up."
+    },
+    {
+      "id": "T9",
+      "station": "ratio",
+      "indicator": "ค1.1-ป5/2",
+      "statement": "Find the value of one, then multiply.",
+      "boundary": "Price and quantity are always in direct proportion."
+    },
+    {
+      "id": "T10",
+      "station": "tiles",
+      "indicator": "ค1.1-ป5/9",
+      "statement": "A percentage is a number of parts out of 100.",
+      "boundary": "Whole percentages only."
+    },
+    {
+      "id": "T11",
+      "station": "sale",
+      "indicator": "ค1.1-ป5/9",
+      "statement": "Discount, profit and loss are percentages of the marked price or of the cost.",
+      "boundary": "One change of price only; no tax."
+    },
+    {
+      "id": "T12",
+      "station": "rail",
+      "indicator": "ค2.2-ป5/1",
+      "statement": "Two lines are parallel when they are the same distance apart, or when alternate angles are equal or same-side interior angles add up to 180 degrees.",
+      "boundary": "Set with buttons, not with ruler and set square."
+    },
+    {
+      "id": "T13",
+      "station": "cross",
+      "indicator": "ค2.2-ป5/1",
+      "statement": "A transversal makes alternate angles and interior angles on the same side.",
+      "boundary": "Sketches on the sorting cards are not to scale, and say so."
+    },
+    {
+      "id": "T14",
+      "station": "quad",
+      "indicator": "ค2.2-ป5/2",
+      "statement": "Quadrilaterals are told apart by sides, angles and diagonals.",
+      "boundary": "A trapezoid has exactly one pair of parallel sides."
+    },
+    {
+      "id": "T15",
+      "station": "build",
+      "indicator": "ค2.2-ป5/3",
+      "statement": "Sides and an angle, or diagonals and their angle, fix a parallelogram.",
+      "boundary": "Trapezoids and kites are not constructed."
+    },
+    {
+      "id": "T16",
+      "station": "land",
+      "indicator": "ค2.1-ป5/4",
+      "statement": "The area of a parallelogram or rhombus is base times height; the perimeter is the sum of the sides.",
+      "boundary": "The area of a trapezoid is left out, as in the indicator."
+    },
+    {
+      "id": "T17",
+      "station": "prism",
+      "indicator": "ค2.2-ป5/4",
+      "statement": "A prism has two equal, parallel polygon faces and parallelogram sides.",
+      "boundary": "Right prisms only. Cubes and cuboids count as prisms."
+    },
+    {
+      "id": "T18",
+      "station": "tank",
+      "indicator": "ค2.1-ป5/3",
+      "statement": "Volume is width times length times height; 1 litre is 1,000 cubic centimetres.",
+      "boundary": "Inside measurements are given; the thickness of the glass is ignored."
+    }
+  ]
+}

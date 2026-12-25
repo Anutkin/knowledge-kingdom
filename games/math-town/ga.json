@@ -1,0 +1,44 @@
+{
+  "id": "kk-math-town",
+  "license": {
+    "code": "MIT"
+  },
+  "title": "Math Town (เมืองช่างคณิต)",
+  "tagline": "Keep a town running for a day: mix juice, cook, park, cut cloth, pack parcels, draw charts, price goods, lay rails, build quadrilaterals, measure land and fill fish tanks.",
+  "knowledgeGoal": "Prathom 5 maths (Thai core curriculum, 2560 revision): all 19 maths indicators, in the eight chapters of the two IPST books.",
+  "genre": "town helper (station jobs)",
+  "playerModes": [
+    "single"
+  ],
+  "minutes": 10,
+  "entry": "index.html",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "i18n": {
+    "locales": [
+      "th",
+      "en"
+    ],
+    "default": "th",
+    "dir": "../../i18n"
+  },
+  "contract": "window.__GA__ = { reset({seed, branch, topic}), state, status, legalActions, step, progress, snapshot, restore, phase }",
+  "difficulties": [
+    1,
+    2,
+    3
+  ],
+  "topics": [
+    "mixed",
+    "m1",
+    "m2",
+    "m3",
+    "m4",
+    "m5",
+    "m6",
+    "m7",
+    "m8"
+  ]
+}

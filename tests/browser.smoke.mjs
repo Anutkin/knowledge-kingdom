@@ -1,5 +1,5 @@
-// Browser smoke test: plays every lesson of all three games on every branch through the real UI at phone, tablet and PC sizes.
-// GAMES=english (or math, science) plays one game only; SIZES=phone plays one size only; LANGS=th plays one UI language only; AREAS=3 plays one area only.
+// Browser smoke test: plays every lesson of every game on every branch through the real UI at phone, tablet and PC sizes.
+// GAMES=english (or math, science, math5) plays one game only; SIZES=phone plays one size only; LANGS=th plays one UI language only; AREAS=3 plays one area only.
 // On each job it first presses Hint and one wrong Check, then plays the station's own solver by clicking.
 // It fails on page errors, untranslated keys, unfilled {placeholders} and sideways scrolling, and saves screenshots.
 // Needs Playwright and a local server on :8765 (python3 -m http.server 8765). Run from the project root.
@@ -12,12 +12,13 @@ const OUT = process.env.SHOTS || '.shots';
 mkdirSync(OUT, { recursive: true });
 const BASE = 'http://localhost:8765/';
 const errors = [];
-const KEY = /\b(?:station|topic|skill|hint|bad|ok|done|reveal|ev|dir|walk|talk|spell|family|room|day|cafe|clinic|club|dress|zoo|festival|story|craft|herb|recycle|zone|bank|bakery|clock|angle|floor|chart|kind|kindRange|unit|game|end|hub|tray|tag|scale|checkout|sl|ans|measure|fair|notes|living|mystery|plant|leaf|weigh|fall|cart|light|bench|product|matter|pour|moon|sky|planets|space)\.[a-zA-Z][\w-]*/;
+const KEY = /\b(?:station|topic|skill|hint|bad|ok|done|reveal|ev|dir|walk|talk|spell|family|room|day|cafe|clinic|club|dress|zoo|festival|story|craft|herb|recycle|zone|bank|bakery|clock|angle|floor|chart|kind|kindRange|unit|game|end|hub|tray|tag|scale|checkout|sl|ans|measure|fair|notes|living|mystery|plant|leaf|weigh|fall|cart|light|bench|product|matter|pour|moon|sky|planets|space|mt)\.[a-zA-Z][\w-]*/;
 const sizes = { phone: { width: 390, height: 844, isMobile: true, hasTouch: true }, tablet: { width: 820, height: 1180, hasTouch: true }, pc: { width: 1366, height: 800 } };
 const games = {
   math: { path: 'games/math-market/index.html', content: 'mathMarket', rules: 'makeMathMarketRules' },
   english: { path: 'games/english-village/index.html', content: 'englishVillage', rules: 'makeEnglishVillageRules' },
   science: { path: 'games/science-lab/index.html', content: 'scienceLab', rules: 'makeScienceLabRules' },
+  math5: { path: 'games/math-town/index.html', content: 'mathTown', rules: 'makeMathTownRules' },
 };
 const playing = (process.env.GAMES ? process.env.GAMES.split(',') : Object.keys(games)).map((g) => games[g]);
 const only = process.env.SIZES ? process.env.SIZES.split(',') : Object.keys(sizes);
@@ -63,7 +64,7 @@ for (const name of only) {
         if (!shot.has(k) && (name === 'phone' || branch === 3)) { shot.add(k); await page.screenshot({ path: `${OUT}/${k}.png`, fullPage: true }); }
         await scan(where);
         const before = await page.evaluate(() => __GA__.state().i);
-        // English and science jobs need something on the table before Check works: use the first enabled control
+        // Most jobs outside Math Market need something on the table before Check works: use the first enabled control
         if (game !== games.math && !(await page.$('[data-action="submit"]:not([disabled])'))) {
           for (let k2 = 0; k2 < 2; k2++) { const b = await page.$('.stage .place.empty:not([disabled]), .stage [data-action]:not([disabled]):not([data-action="submit"])'); if (b) await b.click(); }
         }
@@ -90,7 +91,8 @@ for (const name of only) {
   await page.goto(BASE + 'index.html');
   await scan('hub after play');
   await page.screenshot({ path: `${OUT}/hub2-${name}.png`, fullPage: true });
-  for (const [zone, path] of [['englishVillage', 'english-village'], ['scienceLab', 'science-lab']]) {
+  for (const [zone, path, grade] of [['englishVillage', 'english-village', 4], ['scienceLab', 'science-lab', 4], ['mathTown', 'math-town', 5], ['mathMarket', 'math-market', 4]]) {
+    await page.click(`[data-grade="${grade}"]`);
     await page.click(`[data-zone="${zone}"]`);
     await scan('hub, ' + zone);
     if (!(await page.getAttribute('[data-action="play"]', 'href')).includes(path)) errors.push(`${name}: hub does not open ${zone}`);

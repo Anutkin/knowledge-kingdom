@@ -1,10 +1,10 @@
-// Exam tests: every paper of all three games has the right size and chapters, a correct student gets full marks,
+// Exam tests: every paper of every game has the right size and chapters, a correct student gets full marks,
 // a blank paper gets none, nothing tells the student the answer while working, and random play never breaks a paper.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { load } from './load.mjs';
 const KK = load();
-const games = { mathMarket: KK.makeMathMarketRules, englishVillage: KK.makeEnglishVillageRules, scienceLab: KK.makeScienceLabRules };
+const games = { mathMarket: KK.makeMathMarketRules, englishVillage: KK.makeEnglishVillageRules, scienceLab: KK.makeScienceLabRules, mathTown: KK.makeMathTownRules };
 const plain = (x) => JSON.parse(JSON.stringify(x));
 const seeds = Number(process.env.SEEDS) || 40;
 let papers = 0, questions = 0;
@@ -134,4 +134,4 @@ for (const k of keysOf('exam.th.js')) {
   const vars = (s) => [...new Set(s.match(/\{\w+\}/g) || [])].sort().join();
   assert.equal(vars(KK.strings.th[k]), vars(KK.strings.en[k]), k + ' placeholders');
 }
-console.log(`ok: exams, ${papers} papers with ${questions} questions across 3 games`);
+console.log(`ok: exams, ${papers} papers with ${questions} questions across 4 games`);

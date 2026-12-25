@@ -1,0 +1,53 @@
+/* Math Town stations. The screen shell is platform/day.css; cards and places are platform/answers.css. */
+.stage > .panel { min-width: 0; }
+.register { background: #263238; color: #c8f7c5; border-radius: 14px; padding: 10px 14px; font: 34px/1.3 ui-monospace, Menlo, monospace; text-align: right; min-height: 64px; overflow-wrap: anywhere; }
+.register small { margin-left: 10px; font: 600 17px var(--font); color: #a9cdb4; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.keypad .btn { font-size: 26px; min-height: 54px; }
+.keypad .btn.wide { grid-column: 1 / -1; min-height: 44px; font-size: 20px; }
+.fracbox { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.fracbox .stack { display: grid; gap: 4px; }
+.fracbox .stack i { height: 3px; background: #c8f7c5; border-radius: 2px; }
+.btn.cellf { min-width: 72px; min-height: 48px; padding: 2px 10px; background: #37474f; border: 2px dashed #8fb39a; box-shadow: none; color: #c8f7c5; font: 800 26px ui-monospace, Menlo, monospace; }
+.btn.cellf[disabled] { opacity: 1; }
+.btn.cellf.now { border: 3px solid #ffd35c; }
+.pic2 { display: block; width: 100%; max-width: 440px; margin: 0 auto; }
+.pic2.small { max-width: 130px; }
+.pic2.square { max-width: 280px; }
+.pic2.fbar { max-width: none; }
+.fraction { display: grid; gap: 4px; margin: 6px 0; font-size: 20px; }
+.opsign { font-size: 26px; font-weight: 800; text-align: center; line-height: 1; }
+.big { font-size: 24px; }
+.frac { display: inline-grid; vertical-align: middle; text-align: center; line-height: 1.15; margin: 0 3px; }
+.frac > :first-child { border-bottom: 2px solid currentColor; padding: 0 3px; }
+.shelfrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+.shelfrow .place { min-width: 64px; min-height: 72px; padding: 4px 8px; }
+.shelfrow small { font-weight: 700; color: var(--muted); }
+.stepper .btn { padding: 6px 10px; }
+.stepper .count small { font-size: 17px; }
+@media (max-width: 480px) { .stepper { gap: 4px; } .stepper .btn { min-width: 50px; padding: 6px 4px; } .stepper .count { min-width: 74px; font-size: 30px; } }
+.step-label { flex: 1 0 100%; font-weight: 700; text-align: center; }
+.tray { display: flex; flex-wrap: wrap; gap: 6px; min-height: 64px; margin-top: 8px; padding: 8px; border: 2px dashed var(--line); border-radius: 12px; background: #fffdf8; align-items: center; }
+.piece { background: #f6e3c4; border: 2px solid #c79a5b; border-radius: 8px; padding: 2px 8px; font-weight: 700; }
+.portions { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.portions .btn { font-size: 17px; padding: 6px; }
+.parcels { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; }
+.three, .tally { width: 100%; border-collapse: collapse; font-size: 18px; }
+.three td, .tally td, .tally th { border: 1px solid var(--line); padding: 8px 10px; }
+.three .mark td { background: #fff7c2; font-weight: 700; }
+.tally th { background: #fff3e2; text-align: left; }
+.tally :is(td, th):not(:first-child) { text-align: right; }
+.thing { font-size: 56px; text-align: center; line-height: 1.2; }
+.center { text-align: center; }
+/* The buttons sit under the columns of the chart: its axis takes 44 of 340. */
+.plotrow { display: flex; max-width: 440px; margin: 4px auto 0; padding-left: min(12.9%, 57px); }
+.plotrow > div { flex: 1 1 0; display: flex; justify-content: center; gap: 3px; min-width: 0; }
+.btn.tiny { min-width: 0; flex: 0 1 46px; min-height: 44px; padding: 0; font-size: 16px; }
+.legend { display: flex; gap: 16px; justify-content: center; font-weight: 700; font-size: 16px; }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; }
+.shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.shape { display: grid; justify-items: center; gap: 2px; width: 100%; }
+.anglecard { display: grid; justify-items: center; width: 118px; }
+.one { max-width: 180px; margin: 0 auto; }
+.one .pic2 { max-width: none; }
+.cards .pic2.small { width: 96px; }

@@ -7,6 +7,8 @@
 .player { display: grid; gap: 8px; }
 .player form { display: flex; gap: 8px; flex-wrap: wrap; }
 .player input { font: inherit; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--line); min-height: 48px; flex: 1 1 160px; }
+.grades { display: flex; gap: 10px; margin-bottom: 4px; }
+.grades .btn { flex: 0 1 180px; font-size: 20px; }
 .zones { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .zone { display: grid; gap: 4px; align-content: start; text-align: left; border: 3px solid var(--line); }
 .zname { font-size: 20px; }
