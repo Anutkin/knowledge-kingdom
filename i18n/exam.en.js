@@ -10,6 +10,7 @@
     'exam.paper.term2': "Term 2",
     'exam.paper.year': "Whole year",
     'exam.subject.mathMarket': "Mathematics",
+    'exam.subject.mathTown': "Mathematics",
     'exam.subject.englishVillage': "English",
     'exam.subject.scienceLab': "Science",
     'exam.testOf': "Chapter test: {topic}",

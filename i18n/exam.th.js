@@ -11,6 +11,7 @@
     'exam.paper.term2': "ภาคเรียนที่ 2",
     'exam.paper.year': "รวมทั้งปี",
     'exam.subject.mathMarket': "คณิตศาสตร์",
+    'exam.subject.mathTown': "คณิตศาสตร์",
     'exam.subject.englishVillage': "ภาษาอังกฤษ",
     'exam.subject.scienceLab': "วิทยาศาสตร์",
     'exam.testOf': "แบบทดสอบท้ายบท: {topic}",

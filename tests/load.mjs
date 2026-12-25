@@ -14,7 +14,8 @@ export function load() {
     'content/math-market/english.js', 'content/math-market/exam.js', 'content/math-market/choices.js', ...scripts('games/math-market/stations'), 'games/math-market/rules.js',
     'curriculum/th-p4-english.js', ...content('english-village'), ...scripts('games/english-village/stations'), 'games/english-village/rules.js',
     'curriculum/th-p4-science.js', ...content('science-lab'), ...scripts('games/science-lab/stations'), 'games/science-lab/rules.js',
-    'i18n/th.js', 'i18n/en.js', 'i18n/exam.th.js', 'i18n/exam.en.js', 'i18n/english-village.th.js', 'i18n/english-village.en.js', 'i18n/science-lab.th.js', 'i18n/science-lab.en.js', 'platform/progress.js']) {
+    'curriculum/th-p5-math.js', ...content('math-town'), ...scripts('games/math-town/stations'), 'games/math-town/rules.js',
+    'i18n/th.js', 'i18n/en.js', 'i18n/exam.th.js', 'i18n/exam.en.js', 'i18n/english-village.th.js', 'i18n/english-village.en.js', 'i18n/science-lab.th.js', 'i18n/science-lab.en.js', 'i18n/math-town.th.js', 'i18n/math-town.en.js', 'platform/progress.js']) {
     if (fs.existsSync(path.join(root, f))) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
   return ctx.KK;

@@ -1,6 +1,6 @@
 # Knowledge Kingdom (อาณาจักรแห่งความรู้): architecture
 
-Browser learning games for Thai Prathom 4 students (aged 9–10). Mathematics, Science and English.
+Browser learning games for Thai Prathom 4 (Mathematics, Science and English) and Prathom 5 (Mathematics so far).
 Thai is the main UI language and English is the second one. No ads, no in-app purchases, no accounts,
 no server. Progress stays in the browser on the student's device.
 
@@ -42,6 +42,7 @@ curriculum/
   th-p4-math.js                 Indicator codes (ค1.1 ป.4/…) + limits (max digits, decimal ops allowed)
   th-p4-english.js              Indicator codes (ต1.1 ป.4/…), DLTV lesson list, vocabulary limit
   th-p4-science.js              Indicator codes (ว1.2 ป.4/…), IPST lesson list
+  th-p5-math.js                 Indicator codes (ค1.1 ป.5/…), IPST lesson list, limits
 content/<game>/                 DATA ONLY: items, prices, branches (difficulty), missions, rewards, English lines, exam papers (exam.js)
 games/<game>/
   rules.js                      What the game's stations share, on top of platform/day.js
@@ -49,7 +50,7 @@ games/<game>/
   views/<kind>.js               How one station is drawn
   main.js, index.html, style.css Start-up, on top of platform/day-view.js
   ga.json, design/knowledge.json Game-Anything manifest + rule sources
-i18n/th.js, i18n/en.js          Shared and maths UI words; english-village.<lang>.js and science-lab.<lang>.js for the other games
+i18n/th.js, i18n/en.js          Shared and maths UI words; english-village, science-lab and math-town.<lang>.js for the other games
 tests/                          Rules, curriculum guard rails, progress, browser smoke test
 ```
 
@@ -58,7 +59,11 @@ at the end of a day `progress.applyDay(profile, content.progression, state)` →
 
 Rules never touch storage, the DOM or the clock. Content never contains logic beyond sentence
 builders for English. A curriculum designer can change prices, ranges, missions, rewards or wording
-without reading game code, and the tests tell them if a change breaks a Prathom 4 limit.
+without reading game code, and the tests tell them if a change breaks a curriculum limit.
+
+Grades: each land in `platform/hub.js` has a `grade`, and the hub shows one grade at a time. Every game has its own profile (XP, level,
+missions) under its id, so adding a grade does not change what students have saved in another one. The `station.`, `skill.` and
+`topic.` text keys are shared by all games, so new station and topic ids must differ from those of the other games.
 
 ## 3. Math Market
 
@@ -191,7 +196,45 @@ was compared only in paraphrase, and the guide pages on elasticity, electricity,
 Not covered: hands-on investigations, classroom discussion (ว2.1 ป.4/2 is practised only as reasoning from results), weighing gases,
 the level surface of liquids, and computing science (ว4.2), which has its own IPST book.
 
-## 7. Exams (v0.7, four choices v0.8)
+## 7. Math Town, Prathom 5 (v0.9)
+
+The student helps a town for a day. The eight lessons are the eight chapters of the two IPST Prathom 5 maths books; "all topics" mixes them.
+All 19 maths indicators (2560 revision) have at least one station; a test checks this.
+
+| Station | Player action | Lesson | Indicators |
+| --- | --- | --- | --- |
+| rank | Put fractions and mixed numbers in order | m1 | ค1.1 ป.5/3 |
+| juice | Choose a common denominator, then fill the bar for a sum or difference | m1 | ค1.1 ป.5/3 |
+| cup | Type a fraction: part of an amount, ×, ÷, two steps | m1 | ค1.1 ป.5/4, 5/5 |
+| post | Drive to a fraction or a rounded decimal on a number line | m2 | ค1.1 ป.5/1 |
+| cloth | × and ÷ with decimals, two-step problems | m2 | ค1.1 ป.5/6, 5/7, 5/8 |
+| parcel | Add, subtract and pack weights, lengths and volumes in mixed units | m2 | ค2.1 ป.5/1, 5/2 |
+| graph | Draw a line graph from a table, then read it | m3 | ค3.1 ป.5/1 |
+| bars | Draw paired bars, also on a broken axis, then read them | m3 | ค3.1 ป.5/2 |
+| ratio | Find the value of one, then of many (บัญญัติไตรยางศ์) | m4 | ค1.1 ป.5/2 |
+| tiles | Tile a floor of 100 squares to a percentage | m5 | ค1.1 ป.5/9 |
+| sale | Percentage of an amount, discount, profit, loss | m5 | ค1.1 ป.5/9 |
+| cross | Find alternate and interior angles, sort pairs that make parallel lines | m6 | ค2.2 ป.5/1 |
+| rail | Turn or move a rail until it is parallel | m6 | ค2.2 ป.5/1 |
+| quad | Tap every quadrilateral with a property | m7 | ค2.2 ป.5/2 |
+| build | Set sides, angle or diagonals of a quadrilateral | m7 | ค2.2 ป.5/3 |
+| land | Perimeter and area of parallelograms and rhombuses | m7 | ค2.1 ป.5/4 |
+| prism | Sort prisms from other solids, count faces, edges and corners | m8 | ค2.2 ป.5/4 |
+| tank | Volume, capacity in litres, water level | m8 | ค2.1 ป.5/3 |
+
+Districts: three levels of difficulty, opened at level 3 and 5 as in the other games. `rules.js` has three ways of answering: `num` (keypad, kept in thousandths so decimal
+checks are exact), `frac` (whole, numerator and denominator boxes; any equal value is right) and `knobs` (+ and − buttons). A job can have
+steps (`T.steps`). Each finished job shows one English maths word. There are no English-speaking customers here yet.
+
+Checked by `tests/town.test.mjs`: every answer is worked out again from the words of the question.
+
+Sources (2026-12-25): lesson titles from proj14.ipst.ac.th (p5, books 1 and 2); indicators from a published copy of the 2560 indicators. The book
+pages themselves were not checked, so `verified` stays `false`. Simplifications are in `games/math-town/design/knowledge.json`.
+
+Not covered: mixed operations without brackets (B1 #27), drawing kites and trapezoids (B2 #33-34), the area of a trapezoid (B2 #42),
+drawing solids on dotted paper (B2 #52), and work with real ruler, set square and protractor.
+
+## 8. Exams (v0.7, four choices v0.8)
 
 The hub's exam room has, for every game, timed mock exams (term 1, term 2: 20 questions in 40 minutes; whole year: 30 questions in
 60 minutes) and one untimed chapter test per lesson (10 questions; 6 for Story Time). Opened with `?exam=<paper id>` on the game's page.
@@ -214,11 +257,11 @@ The hub's exam room has, for every game, timed mock exams (term 1, term 2: 20 qu
   Exams give 3 XP per right answer and do not count for missions.
 - **To change** question counts, minutes, chapters, difficulty or the pass mark (50 %), edit `content/<game>/exam.js`.
 
-`tests/exam.test.mjs` takes 1,360 papers (blank, perfect and random). `tests/choice.test.mjs` does the same for four choices: four different
+`tests/exam.test.mjs` takes papers of every game (blank, perfect and random). `tests/choice.test.mjs` does the same for four choices: four different
 options, one right, no repeats, and most maths answers worked out again from the question's own words. `tests/browser.exam.mjs` takes every paper through the real buttons.
 Not a copy of any school's or O-NET's paper: the questions are the game's own.
 
-## 8. Maths content review against textbooks
+## 9. Prathom 4 maths content review against textbooks
 
 Checked on 2026-12-21 against the IPST (สสวท.) Prathom 4 Math lesson lists (proj14.ipst.ac.th, Book 1 and
 Book 2). Those pages list lesson titles and videos, not the book text, so the check covers topics, order and
@@ -244,14 +287,14 @@ Still open: how the book writes a remainder (the game shows `150 ÷ 12 = 12 เ�
 short division and 3-digit divisors (#29, #33-34), which the game leaves out to stay within the indicator's 2-digit limit.
 `verified` stays `false` until a teacher checks the book pages.
 
-## 9. Running and testing
+## 10. Running and testing
 
 - Play: open `index.html` from any static server (or the published link). No build step.
 - `npm test`: generates 15,540 jobs across all branches and lessons and checks the limits; plays perfect
   days (must win with full stars), three wrong tries on every station (must show the working) and random
   days (must always end); checks textbook ids, Thai/English number words, missions and levels.
 - `npm test` also runs the English Village checks (48,300 jobs, section 5) and the Science Lab checks (53,700 jobs, section 6).
-- `npm test` ends with the exam checks (section 7).
-- `tests/browser.smoke.mjs`: plays every lesson of all three games on every branch through the real buttons at phone, tablet
+- `npm test` also runs the Math Town checks (section 7) and ends with the exam checks (section 8).
+- `tests/browser.smoke.mjs`: plays every lesson of every game on every branch through the real buttons at phone, tablet
   and PC sizes (with a hint and a wrong try on each job) and fails on page errors, untranslated text and
   sideways scrolling.

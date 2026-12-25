@@ -3,12 +3,14 @@
   const KK = window.KK;
   const { t } = KK.i18n;
   const store = KK.progress.store;
-  // One entry per playable land. prefix = the game's own wording in i18n ("ev.hub.rewards" before "hub.rewards").
+  // One entry per playable land; the hub shows the lands of one grade at a time. prefix = the game's own wording in i18n ("ev.hub.rewards" before "hub.rewards").
   const LANDS = [
-    { id: 'mathMarket', zone: 'math', emoji: '🛒', path: 'games/math-market/index.html', curriculum: 'th-p4-math', prefix: '' },
-    { id: 'englishVillage', zone: 'english', emoji: '🗣️', path: 'games/english-village/index.html', curriculum: 'th-p4-english', prefix: 'ev' },
-    { id: 'scienceLab', zone: 'science', emoji: '🔬', path: 'games/science-lab/index.html', curriculum: 'th-p4-science', prefix: 'sl' },
+    { id: 'mathMarket', zone: 'math', emoji: '🛒', path: 'games/math-market/index.html', curriculum: 'th-p4-math', prefix: '', grade: 4 },
+    { id: 'englishVillage', zone: 'english', emoji: '🗣️', path: 'games/english-village/index.html', curriculum: 'th-p4-english', prefix: 'ev', grade: 4 },
+    { id: 'scienceLab', zone: 'science', emoji: '🔬', path: 'games/science-lab/index.html', curriculum: 'th-p4-science', prefix: 'sl', grade: 4 },
+    { id: 'mathTown', zone: 'math5', emoji: '🏗️', path: 'games/math-town/index.html', curriculum: 'th-p5-math', prefix: 'mt', grade: 5 },
   ];
+  const GRADES = [...new Set(LANDS.map((l) => l.grade))];
   const params = new URLSearchParams(location.search);
   if (LANDS.some((l) => l.id === params.get('zone'))) store.setSettings({ zone: params.get('zone') });
   if (params.get('lang')) store.setSettings({ lang: params.get('lang') === 'en' ? 'en' : 'th' });
@@ -38,6 +40,7 @@
     return el;
   }
   const en = () => KK.i18n.lang === 'en';
+  function enter(l) { store.setSettings({ zone: l.id }); choose(l.id); branch = null; topic = 'mixed'; render(); }
 
   function render() {
     settings = store.settings();
@@ -70,11 +73,15 @@
         nameForm(player)),
 
       h('section', {},
+        h('h2', {}, t('hub.grade')),
+        h('div', { class: 'grades', role: 'group', 'aria-label': t('hub.grade') }, GRADES.map((x) => h('button', { class: 'btn' + (x === land.grade ? ' primary' : ''), type: 'button', 'data-grade': x, 'aria-pressed': String(x === land.grade),
+          on: { click: () => { if (x !== land.grade) enter(LANDS.find((l) => l.grade === x)); } } }, t('hub.gradeName', { n: x })))),
         h('h2', {}, t('hub.zones')),
         h('div', { class: 'zones' },
-          LANDS.map((l) => h('button', { class: 'panel zone open' + (l === land ? ' sel' : ''), type: 'button', 'data-zone': l.id, 'aria-pressed': String(l === land),
-            on: { click: () => { store.setSettings({ zone: l.id }); choose(l.id); branch = null; topic = 'mixed'; render(); } } },
-          h('span', { class: 'em' }, l.emoji), h('b', { class: 'zname' }, t('zone.' + l.zone)), h('span', { class: 'small' }, t(`zone.${l.zone}.desc`)))))),
+          LANDS.filter((l) => l.grade === land.grade).map((l) => h('button', { class: 'panel zone open' + (l === land ? ' sel' : ''), type: 'button', 'data-zone': l.id, 'aria-pressed': String(l === land),
+            on: { click: () => enter(l) } },
+          h('span', { class: 'em' }, l.emoji), h('b', { class: 'zname' }, t('zone.' + l.zone)), h('span', { class: 'small' }, t(`zone.${l.zone}.desc`))))),
+        land.grade === 5 ? h('p', { class: 'small muted' }, t('hub.p5soon')) : null),
 
       h('section', { class: 'panel' },
         h('h2', { style: 'margin-top:0' }, land.emoji + ' ' + t('zone.' + land.zone) + ' · ' + g('hub.branches')),

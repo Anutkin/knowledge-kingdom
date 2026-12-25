@@ -3,7 +3,7 @@
   const KK = (root.KK = root.KK || {}); KK.strings = KK.strings || {};
   KK.strings.th = {
     'app.title': 'อาณาจักรแห่งความรู้',
-    'app.tagline': 'เล่นสนุก เก่งคณิต วิทย์ อังกฤษ ป.4',
+    'app.tagline': 'เล่นสนุก เก่งคณิต วิทย์ อังกฤษ ป.4-5',
     'lang.switch': 'English',
     'sound.on': '🔊 เสียงเปิด', 'sound.off': '🔈 เสียงปิด',
     'hub.hello': 'สวัสดี {name}!',
@@ -14,6 +14,7 @@
     'hub.xp': '{xp} XP',
     'hub.xpNext': 'อีก {need} XP ถึงระดับถัดไป',
     'hub.xpMax': 'ระดับสูงสุดแล้ว!',
+    'hub.grade': 'เลือกชั้นเรียน', 'hub.gradeName': 'ป.{n}', 'hub.p5soon': 'ตอนนี้ ป.5 มีวิชาคณิตศาสตร์ วิทยาศาสตร์และภาษาอังกฤษจะตามมา',
     'hub.zones': 'เลือกดินแดน',
     'zone.math': 'ตลาดคณิตหรรษา',
     'zone.science': 'ห้องทดลองวิทยาศาสตร์',

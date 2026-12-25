@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { load } from './load.mjs';
 const KK = load();
-const games = { mathMarket: KK.makeMathMarketRules, englishVillage: KK.makeEnglishVillageRules, scienceLab: KK.makeScienceLabRules };
+const games = { mathMarket: KK.makeMathMarketRules, englishVillage: KK.makeEnglishVillageRules, scienceLab: KK.makeScienceLabRules, mathTown: KK.makeMathTownRules };
 const seeds = Number(process.env.SEEDS) || 40;
 const plain = (x) => JSON.parse(JSON.stringify(x));
 

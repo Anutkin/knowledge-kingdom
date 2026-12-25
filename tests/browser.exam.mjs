@@ -1,4 +1,4 @@
-// Browser test for exams: takes papers of all three games through the real buttons and checks the timer, saving, handing in,
+// Browser test for exams: takes papers of every game through the real buttons and checks the timer, saving, handing in,
 // the result, the answer review and the practice links. Fails on page errors, untranslated text and sideways scrolling.
 // GAMES=math, SIZES=phone, LANGS=th, STYLES=choice and PAPERS=term1,test-time limit the run. Needs the same server as browser.smoke.mjs (:8765).
 import { mkdirSync } from 'node:fs';
@@ -11,7 +11,7 @@ mkdirSync(OUT, { recursive: true });
 const BASE = 'http://localhost:8765/';
 const list = (name, all) => (process.env[name] ? process.env[name].split(',') : all);
 const sizes = { phone: { width: 390, height: 844 }, tablet: { width: 820, height: 1180 }, pc: { width: 1366, height: 800 } };
-const games = { math: ['math-market', 'mathMarket', 'makeMathMarketRules'], english: ['english-village', 'englishVillage', 'makeEnglishVillageRules'], science: ['science-lab', 'scienceLab', 'makeScienceLabRules'] };
+const games = { math: ['math-market', 'mathMarket', 'makeMathMarketRules'], english: ['english-village', 'englishVillage', 'makeEnglishVillageRules'], science: ['science-lab', 'scienceLab', 'makeScienceLabRules'], math5: ['math-town', 'mathTown', 'makeMathTownRules'] };
 const errors = [];
 const shots = new Set();
 let papers = 0;

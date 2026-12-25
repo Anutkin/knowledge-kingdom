@@ -3,7 +3,7 @@
   const KK = (root.KK = root.KK || {}); KK.strings = KK.strings || {};
   KK.strings.en = {
     'app.title': 'Knowledge Kingdom',
-    'app.tagline': 'Play and learn Grade 4 Math, Science and English',
+    'app.tagline': 'Play and learn Grade 4-5 Math, Science and English',
     'lang.switch': 'ภาษาไทย',
     'sound.on': '🔊 Sound on', 'sound.off': '🔈 Sound off',
     'hub.hello': 'Hello, {name}!',
@@ -14,6 +14,7 @@
     'hub.xp': '{xp} XP',
     'hub.xpNext': '{need} XP to the next level',
     'hub.xpMax': 'Top level reached!',
+    'hub.grade': 'Choose your grade', 'hub.gradeName': 'Grade {n}', 'hub.p5soon': 'Grade 5 has maths now. Science and English will follow.',
     'hub.zones': 'Choose a land',
     'zone.math': 'Math Market',
     'zone.science': 'Science Lab',
